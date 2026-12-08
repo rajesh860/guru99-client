@@ -9,7 +9,7 @@ interface Props {
 const MyBetsTable = ({ beventId }: Props) => {
   const { data: myBetsData, isLoading } = useGetMyBetsQuery(
     { betStatus: "open", beventId },
-    { skip: !beventId, pollingInterval: 3000 }
+    { skip: !beventId, pollingInterval: 30000, skipPollingIfUnfocused: true, refetchOnFocus: true } // 2026-10-31: 3s -> 30s, bet pe invalidate
   )
 
   const bets = Array.isArray(myBetsData?.data?.bets) 

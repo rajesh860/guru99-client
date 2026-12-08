@@ -4,7 +4,7 @@ import { Link } from "react-router-dom"
 import { useGetMessageQuery } from "../../../store/service/userServices/userServices"
 
 // Pixels/second the message travels at.
-const SPEED = 80
+const SPEED = 50 // 2026-11-19: 80 se kam kiya (user: marquee slow)
 // Pause (seconds) after the message has fully left the screen, before it re-enters.
 const PAUSE = 1.5
 

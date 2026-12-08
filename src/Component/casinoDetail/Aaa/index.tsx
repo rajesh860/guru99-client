@@ -5,11 +5,13 @@ import CasinoGameSelect from "../../CasinoGameSelect/CasinoGameSelect"
 import { useGetCasinoMyBetsQuery, useGetCasinoCompletedBetsQuery } from "../../../../store/service/userServices/userServices"
 import PlaceBetModal from "../teenPatti/PlaceBetModal"
 import AaaRoundDetailModal from "./AaaRoundDetailModal"
+import CasinoRoundPL from "../CasinoRoundPL"
 import { getCardImage } from "../../../utils/cardImage"
 import { videoIdById } from "../../Casino_Data/Constant"
 import "./Aaa.scss"
 import "../teenPatti/styles.scss"
 import CasinoVideo from "../CasinoVideo"
+import { normGameData } from "../gstatus"
 
 const RESULT_COLORS: Record<string, string> = {
   A: "linear-gradient(135deg,#7b1a1a,#a02020)",
@@ -45,7 +47,7 @@ const AAA: React.FC = () => {
       try {
         const msg = JSON.parse(event.data)
         if (msg.type === "gameData" && msg.game === "aaa") {
-          setWsData(msg)
+          setWsData(normGameData(msg))
         }
       } catch {}
     }
@@ -95,7 +97,7 @@ const AAA: React.FC = () => {
     return () => clearInterval(timer)
   }, [wsData?.autotime, wsData?.t1?.autotime])
 
-  // Card flip animation
+  // Card flip animation — card guru WS se.
   const c1 = wsData?.t1?.C1
   useEffect(() => {
     if (c1 && c1 !== prevC1.current) {
@@ -155,14 +157,11 @@ const AAA: React.FC = () => {
             <div className="aaa-card-label">Card</div>
           </div>
           <div className="aaa-video-area">
-            <CasinoVideo qnId={videoId} title="Amar Akbar Anthony" />
+            <CasinoVideo qnId={videoId} title="Amar Akbar Anthony" secsLeft={remainingSecs} />
           </div>
         </div>
 
-        {/* Timer */}
-        <div className={`aaa-timer ${countdown === "00:00" ? "aaa-timer--closed" : "aaa-timer--open"}`}>
-          {countdown === "00:00" ? "BETTING CLOSED" : countdown}
-        </div>
+        {/* Countdown ab TV ke right-bottom ring me (CasinoVideo) — strip hata di */}
 
         {/* 3 main bets */}
         <div className="aaa-main-bets">
@@ -172,6 +171,10 @@ const AAA: React.FC = () => {
             { opt: anthonyOpt, mod: "anthony", label: "Anthony" },
           ] as const).map(({ opt, mod, label }) => (
             <div key={mod} className="aaa-main-col">
+              {/* 2026-12-06 (user): round P/L sky jaisa — button ke UPAR */}
+              <div className="aaa-pl">
+                <CasinoRoundPL game="aaa" roundId={roundId} name={label} />
+              </div>
               {/* Coloured box: name on top, odds below (reference design) */}
               <button
                 className={`aaa-main-btn aaa-main-btn--${mod} ${isSuspended(opt) ? "aaa-main-btn--suspended" : ""}`}
@@ -184,11 +187,6 @@ const AAA: React.FC = () => {
                   <div className="aaa-lock-overlay"><FaLock size={16} color="#fff" /></div>
                 )}
               </button>
-              {opt?.pnl !== undefined && opt.pnl !== 0 && (
-                <div className="aaa-pl">
-                  <span style={{ color: opt.pnl > 0 ? "#16a34a" : "#dc2626" }}>{opt.pnl}</span>
-                </div>
-              )}
             </div>
           ))}
         </div>

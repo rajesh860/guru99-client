@@ -75,6 +75,25 @@ const DragonTiger2 = () => {
   const slug = tableIdtoUrl[id]
   const { odds: data } = useOdds(slug)
 
+  // Cards guru WS se.
+  const cardOf = (key: string) => data?.t1?.[0]?.[key]
+
+  // Last results — 247idhub result endpoint `casino/result/meta-<slug>` → [{result, mid}] (1=D,21=T,41=L)
+  const [resultReponse, setResultReponse] = useState<any[]>([])
+  useEffect(() => {
+    const cleanSlug = (slug || "").toString().replace(/^meta-/, "")
+    if (!cleanSlug) return
+    const fetchResults = () => {
+      fetch(`${import.meta.env.VITE_ODDS_API}/betfair_api/casino/result/meta-${cleanSlug}`)
+        .then((r) => r.json())
+        .then((r) => { if (Array.isArray(r)) setResultReponse(r.slice(0, 10)) })
+        .catch(() => {})
+    }
+    fetchResults()
+    const t = setInterval(fetchResults, 5000)
+    return () => clearInterval(t)
+  }, [slug])
+
   const [trigger, { data: betPlaceResponse, isLoading }] = useBetPlaceMutation()
 
   const handleRateClick = (item: SelectedPlayerType) => {
@@ -198,8 +217,8 @@ const DragonTiger2 = () => {
             <CasinoVideo qnId={videoIdById[id] || "3035"} title="DragonTiger Stream" />
 
             <div className="card-area-box">
-              <img src={getCardImage(data?.t1?.[0]?.C1)} alt="Dragon card" />
-              <img src={getCardImage(data?.t1?.[0]?.C2)} alt="Tiger card" />
+              <img src={getCardImage(cardOf("C1"))} alt="Dragon card" />
+              <img src={getCardImage(cardOf("C2"))} alt="Tiger card" />
               {/* <div className="top">
                 <div className="player">Dragon</div>
               </div>
@@ -218,7 +237,7 @@ const DragonTiger2 = () => {
             <div className="left">Last Result</div>
             <div
               className="right"
-              onClick={() => navigate("/all-casino-result/dt20")}
+              onClick={() => navigate(`/all-casino-result/${(slug || "").toString().replace(/^meta-/, "")}`)}
               style={{ cursor: "pointer" }}
             >
               View All

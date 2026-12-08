@@ -41,11 +41,11 @@ interface ScoreData {
 
 const ScoreCard = ({ eventId, expanded, onToggle }: Props) => {
   const { data: scoreData, isLoading, refetch } = useGetScorecardQuery(eventId, {
-    pollingInterval: 1000,
+    pollingInterval: 8000,
   })
 
   const { data: liveScoreData } = useGetLiveCricketScoreQuery(eventId, {
-    pollingInterval: 1000,
+    pollingInterval: 8000,
     skip: !eventId,
   })
 

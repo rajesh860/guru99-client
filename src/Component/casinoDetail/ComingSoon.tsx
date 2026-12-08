@@ -33,17 +33,19 @@ const ComingSoon = () => {
           marginBottom: 12,
           letterSpacing: 2,
         }}>
-          COMING SOON
+          UNDER MAINTENANCE
         </h1>
 
         <p style={{
           fontSize: 15,
           color: "#a0a8b8",
-          maxWidth: 320,
+          maxWidth: 340,
           lineHeight: 1.6,
           marginBottom: 32,
         }}>
-          This game is under maintenance. Stay tuned, it will be live shortly!
+          Casino is under maintenance for 1 day. It will be back soon.
+          <br />
+          कैसीनो 1 दिन के लिए मेंटेनेंस पर है। जल्द ही वापस आएगा।
         </p>
 
         <button

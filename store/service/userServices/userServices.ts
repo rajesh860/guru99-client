@@ -58,6 +58,8 @@ import type {
 
 export const userList = createApi({
   reducerPath: "userList",
+  // 2026-10-31 load fix: bet lagne pe P&L/bets/balance turant refresh (invalidate), baaki time slow poll
+  tagTypes: ["MatchBets", "Wallet"],
   baseQuery: dynamicBaseQuery as BaseQueryFn<
     string | { url: string; method: string; body?: any },
     unknown,
@@ -153,6 +155,7 @@ export const userList = createApi({
         method: "POST",
         body,
       }),
+      invalidatesTags: ["MatchBets", "Wallet"],
     }),
     UpdateRate: build.mutation<rateDeffRes, rateDeffReq>({
       query: body => ({
@@ -173,6 +176,7 @@ export const userList = createApi({
         url: "/wallet/user-info",
         method: "GET",
       }),
+      providesTags: ["Wallet"],
     }),
     healthCheck: build.mutation<healthRes, void>({
       query: () => ({
@@ -211,6 +215,7 @@ export const userList = createApi({
         url: `/my-ledger/${beventId}`,
         method: "GET",
       }),
+      providesTags: ["MatchBets"],
     }),
     getFancyBook: build.mutation<FancyBookRes, fancyBookreq>({
       query: body => ({
@@ -252,12 +257,14 @@ export const userList = createApi({
         url: `/client/bets/team-pl?beventId=${beventId}`,
         method: "GET",
       }),
+      providesTags: ["MatchBets"],
     }),
     getFancyPnlByMatch: build.query<any, { userId: string; gmid: string }>({
       query: ({ userId, gmid }) => ({
         url: `/fancy-pnl-by-match?userId=${userId}&gmid=${gmid}`,
         method: "GET",
       }),
+      providesTags: ["MatchBets"],
     }),
     getFancyBookData: build.query<any, { fancyId: string; beventId: string }>({
       query: ({ fancyId, beventId }) => ({
@@ -282,12 +289,14 @@ export const userList = createApi({
         url: `/my-bets?betStatus=${betStatus}&beventId=${beventId}`,
         method: "GET",
       }),
+      providesTags: ["MatchBets"],
     }),
     getCompletedBets: build.query<any, { beventId: string; page?: number; limit?: number }>({
       query: ({ beventId, page = 1, limit = 50 }) => ({
         url: `/my-bets/fancy-completed?beventId=${beventId}&page=${page}&limit=${limit}`,
         method: "GET",
       }),
+      providesTags: ["MatchBets"],
     }),
     getMessage: build.query<any, void>({
       query: () => ({
@@ -340,6 +349,7 @@ export const userList = createApi({
         method: "POST",
         body,
       }),
+      invalidatesTags: ["MatchBets", "Wallet"],
     }),
     aviatorPlaceBet: build.mutation<any, { stake: number; roundId: string; autoCashout?: number }>({
       query: body => ({ url: "/aviator/bet", method: "POST", body }),

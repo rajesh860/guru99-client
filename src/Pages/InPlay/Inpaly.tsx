@@ -4,6 +4,7 @@ import moment from "moment"
 import { Link } from "react-router-dom"
 import { MdOutlineLiveTv } from "react-icons/md"
 import CommonLodding from "../../Component/CommonLodding"
+import { hasStarted, parseMatchTime, useNow } from "../../utils/matchLive"
 import "./inplay.scss"
 
 const Inpaly = () => {
@@ -55,10 +56,18 @@ const OddsBox = ({ label, value, susp }: { label: string; value: number | null; 
 )
 
 const MatchCard = ({ match, index, isLive, parseTeams }: any) => {
+  // 2026-11-17: LIVE ab time se bhi — start time (IST, AM/PM) aa gaya to LIVE badge, 30s tick
+  const now = useNow()
+  const showLive = isLive || hasStarted(match?.matchTime, now)
   const parsed = parseTeams(match?.eventName || "")
-  const team1Name = match?.odds?.team1?.name || parsed.team1
-  const team2Name = match?.odds?.team2?.name || parsed.team2
-  const isVsMatch = !!team2Name
+  // 2xbat jaisa: jab eventName me " v " nahi (sirf league naam, e.g. "WBBL"),
+  // to team naam mat dikhao — bas odds. Warna odds.team ke lambe naam aa jate hain.
+  const eventHasTeams = (match?.eventName || "").includes(" v ")
+  // single-name event (e.g. WBBL): naam team1 ki jagah (left) dikhao, team2 blank — 2xbat jaisa
+  const team1Name = eventHasTeams ? (match?.odds?.team1?.name || parsed.team1) : (match?.eventName || "").trim()
+  const team2Name = eventHasTeams ? (match?.odds?.team2?.name || parsed.team2) : ""
+  // right column odds tab bhi dikhe jab doosri side maujood ho (naam chhupa ho tab bhi)
+  const isVsMatch = !!(match?.odds?.team2 || parsed.team2)
 
   const t1 = match?.odds?.team1
   const t2 = match?.odds?.team2
@@ -68,8 +77,8 @@ const MatchCard = ({ match, index, isLive, parseTeams }: any) => {
   const hasFancy  = !!match?.odds?.hasFancy
   const hasBM     = !!match?.odds?.hasBookmaker
 
-  const date = moment(match?.matchTime).format("DD MMM")
-  const time = moment(match?.matchTime).format("HH:mm")
+  const date = moment(parseMatchTime(match?.matchTime)).utcOffset(330).format("DD MMM")
+  const time = moment(parseMatchTime(match?.matchTime)).utcOffset(330).format("HH:mm")
 
   const to = isLive
     ? `/cricket/${match?.beventId}/${match?.gmid}/${match?.bid}/${(match?.scoreMatchKey || '').split('/')[1] || ''}`
@@ -79,11 +88,11 @@ const MatchCard = ({ match, index, isLive, parseTeams }: any) => {
     return (
       <Link
         to={to}
-        className={`match-card ${isLive ? "match-card--live" : "match-card--upcoming"}`}
+        className={`match-card ${showLive ? "match-card--live" : "match-card--upcoming"}`}
         style={{ animationDelay: `${index * 50}ms` }}
       >
         <div className="match-card__header">
-          {isLive
+          {showLive
             ? <span className="live-badge"><span className="live-dot" />LIVE</span>
             : <span className="upcoming-badge">Upcoming</span>
           }
@@ -120,12 +129,12 @@ const MatchCard = ({ match, index, isLive, parseTeams }: any) => {
   return (
     <Link
       to={to}
-      className={`match-card ${isLive ? "match-card--live" : "match-card--upcoming"}`}
+      className={`match-card ${showLive ? "match-card--live" : "match-card--upcoming"}`}
       style={{ animationDelay: `${index * 50}ms` }}
     >
       {/* Header */}
       <div className="match-card__header">
-        {isLive
+        {showLive
           ? <span className="live-badge"><span className="live-dot" />LIVE</span>
           : <span className="upcoming-badge">Upcoming</span>
         }
@@ -137,11 +146,12 @@ const MatchCard = ({ match, index, isLive, parseTeams }: any) => {
       <div className="match-card__body">
         <div className="team-col team-col--left">
           <div className="team-name-row">
-            <span className="team-name">{team1Name}</span>
+            <span className="team-name">{team1Name || " "}</span>
           </div>
           <div className="odds-row">
-            <OddsBox label="Back" value={hasOdds ? (t1?.back ?? null) : null} susp={hasOdds ? susp(t1) : false} />
-            <OddsBox label="Lay"  value={hasOdds ? (t1?.lay  ?? null) : null} susp={hasOdds ? susp(t1) : false} />
+            {/* 2xbat jaisa: hasMatchOdds false ho par team me back/lay (bookmaker) ho to dikhao */}
+            <OddsBox label="Back" value={t1?.back ?? null} susp={!!t1 && susp(t1)} />
+            <OddsBox label="Lay"  value={t1?.lay  ?? null} susp={!!t1 && susp(t1)} />
           </div>
         </div>
 
@@ -152,12 +162,12 @@ const MatchCard = ({ match, index, isLive, parseTeams }: any) => {
 
         <div className="team-col team-col--right">
           <div className="team-name-row">
-            <span className="team-name">{isVsMatch ? team2Name : ""}</span>
+            <span className="team-name">{isVsMatch ? (team2Name || " ") : ""}</span>
           </div>
           {isVsMatch && (
             <div className="odds-row">
-              <OddsBox label="Back" value={hasOdds ? (t2?.back ?? null) : null} susp={hasOdds ? susp(t2) : false} />
-              <OddsBox label="Lay"  value={hasOdds ? (t2?.lay  ?? null) : null} susp={hasOdds ? susp(t2) : false} />
+              <OddsBox label="Back" value={t2?.back ?? null} susp={!!t2 && susp(t2)} />
+              <OddsBox label="Lay"  value={t2?.lay  ?? null} susp={!!t2 && susp(t2)} />
             </div>
           )}
         </div>

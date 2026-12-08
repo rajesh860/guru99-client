@@ -1,21 +1,20 @@
-import React, { useEffect, useRef, useState } from "react"
-import SkyCasinoStream from "../casinoDetail/SkyCasinoStream"
+import React, { useEffect, useState } from "react"
+import { isDemoUser, DemoTvBlocked } from "../../utils/demo"
 
-// Match live TV — sky99 ke match-TV pipeline se (wahi stream jo sky99.co /
-// bet99ex.pro pe chalti hai). Flow sky99 ke oddsDetail jaisa hi:
-//   1) /api/hls-start se capture start (match-tv server ek baar capture karta
-//      hai, kitni bhi sites/viewers dekhein — load viewers se nahi badhta)
-//   2) video SkyCasinoStream (hls.js) se `match-<gmid>` stream
-//   3) har 20s /api/hls-ping — viewer ka ping capture ko zinda rakhta hai
-//      (3 min bina ping ke server capture band kar deta hai); capture mar
-//      chuki ho to dobara start.
-// Match shuru hone se pehle TV ki jagah COUNTDOWN dikhta hai (start time sky99
-// score API se, na mile to guru ki match list se) — aur tab tak /hls-start
-// hit hi nahi karte (bekaar capture-attempt se server load bachta hai).
-// (Purana diamond iframe fallback hataya — guru98 pe wo hamesha "Access
-// Denied" deta tha.)
+// Match live TV — sky99 ke match-TV pipeline se.
+// 2026-11-27: pehle yahan apna /hls-start (provider=allpanel, CONVERT) +
+// SkyCasinoStream (`match-<gmid>` convert HLS) flow tha — lekin match-TV ab
+// DIRECT GLIVE url (convert-free) pe chala gaya, to convert HLS KHAALI = black
+// screen. Aur har client viewer ka /hls-start alag convert capture start kar
+// deta (load bomb). Ab seedha iframe https://sky99.co/tv/<matchId> — sky99 client
+// ka TV player jo hls-start -> DIRECT GLIVE -> ping sab khud (ek shared capture)
+// handle karta. Match se pehle countdown (start time sky99 score API / guru list se).
+const MATCH_TV_URL = "https://sky99.co/tv"
 const SKY99_API = "https://api.sky99.co/api"
-const PRESTART_MS = 2 * 60 * 1000 // start se 2 min pehle hi TV try shuru
+const PRESTART_MS = 5 * 60 * 1000 // start se 5 min pehle TV (server bhi 5 min pehle pre-warm)
+// 2026-10-31: tournament winner market (jaise "WBBL") ka koi live video nahi hota —
+// naam me "A v B" nahi hai to TV try hi nahi karte, seedha message.
+const isOutright = (name: string) => !!name && !/\s(v|vs)\.?\s/i.test(name)
 
 interface MatchTvStreamProps {
   gmid: string
@@ -43,28 +42,17 @@ function fmtCountdown(ms: number): string {
   return d > 0 ? `${d}d ${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(h)}:${pad(m)}:${pad(s)}`
 }
 
-export default function MatchTvStream({ gmid, eventName }: MatchTvStreamProps) {
-  const [ready, setReady] = useState(false)
-  const [failed, setFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
+export default function MatchTvStream(props: MatchTvStreamProps) {
+  // demo login pe match TV nahi
+  if (isDemoUser()) return <DemoTvBlocked />
+  return <MatchTvStreamInner {...props} />
+}
+
+function MatchTvStreamInner({ gmid, eventName }: MatchTvStreamProps) {
   const [startAt, setStartAt] = useState<number | null>(null)
   const [now, setNow] = useState(Date.now())
-  // Audio default OFF — user ko khud "Unmute" dabana padega agar sound chahiye.
-  const [muted, setMuted] = useState(true)
-  const wrapRef = useRef<HTMLDivElement | null>(null)
-
-  const toggleMute = () => {
-    setMuted((m) => {
-      const next = !m
-      const video = wrapRef.current?.querySelector("video")
-      if (video) video.muted = next
-      return next
-    })
-  }
 
   useEffect(() => {
-    setReady(false)
-    setFailed(false)
     setStartAt(null)
   }, [gmid])
 
@@ -103,66 +91,36 @@ export default function MatchTvStream({ gmid, eventName }: MatchTvStreamProps) {
 
   const notStartedYet = startAt != null && now < startAt - PRESTART_MS
 
-  // Countdown tick (sirf jab TV abhi chal nahi rahi)
+  // Countdown tick (sirf jab match abhi shuru nahi hua)
   useEffect(() => {
-    if (ready) return undefined
+    if (!notStartedYet) return undefined
     const t = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(t)
-  }, [ready])
+  }, [notStartedYet])
 
-  useEffect(() => {
-    if (!gmid || !eventName || ready || notStartedYet) return undefined
-    let cancelled = false
-    const params = new URLSearchParams({ beventId: gmid, provider: "allpanel", eventName })
-    fetch(`${SKY99_API}/hls-start?${params}`)
-      .then((r) => r.json())
-      .then((data) => {
-        if (cancelled) return
-        if (data?.success) setReady(true)
-        else setFailed(true)
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [gmid, eventName, ready, attempt, notStartedYet])
+  if (isOutright(eventName)) {
+    return (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "#000",
+          color: "rgba(255,255,255,0.75)",
+          fontSize: 13,
+          textAlign: "center",
+          padding: 8,
+        }}
+      >
+        Is market ka Live TV nahi hai — TV match ke page pe chalegi
+      </div>
+    )
+  }
 
-  // Fail hone par 60s baad dobara try (match TV kabhi provider pe thodi der baad aati hai)
-  useEffect(() => {
-    if (!failed) return undefined
-    const t = setTimeout(() => {
-      setFailed(false)
-      setAttempt((a) => a + 1)
-    }, 60000)
-    return () => clearTimeout(t)
-  }, [failed])
-
-  useEffect(() => {
-    if (!ready || !gmid) return undefined
-    const check = () => {
-      fetch(`${SKY99_API}/hls-ping?beventId=${encodeURIComponent(gmid)}`)
-        .then((r) => r.json())
-        .then((data) => {
-          if (data?.running) return
-          setReady(false) // capture band ho gayi — fresh /hls-start
-        })
-        .catch(() => {})
-    }
-    const interval = setInterval(check, 20000)
-    const onVisible = () => {
-      if (document.visibilityState === "visible") check()
-    }
-    document.addEventListener("visibilitychange", onVisible)
-    return () => {
-      clearInterval(interval)
-      document.removeEventListener("visibilitychange", onVisible)
-    }
-  }, [ready, gmid])
-
-  if (!ready) {
-    const left = startAt != null ? startAt - now : null
+  if (notStartedYet) {
+    const left = (startAt as number) - now
     return (
       <div
         style={{
@@ -180,49 +138,25 @@ export default function MatchTvStream({ gmid, eventName }: MatchTvStreamProps) {
           padding: 8,
         }}
       >
-        {left != null && left > 0 ? (
-          <>
-            <div style={{ fontSize: 12, letterSpacing: 1, textTransform: "uppercase", opacity: 0.7 }}>Match starts in</div>
-            <div style={{ fontSize: 30, fontWeight: 700, color: "#fff", fontVariantNumeric: "tabular-nums" }}>
-              {fmtCountdown(left)}
-            </div>
-            <div style={{ fontSize: 11, opacity: 0.6 }}>Live TV match shuru hote hi yahan chalegi</div>
-          </>
-        ) : failed ? (
-          "Live TV jaldi shuru hogi..."
-        ) : (
-          "Live TV load ho rahi hai..."
-        )}
+        <div style={{ fontSize: 12, letterSpacing: 1, textTransform: "uppercase", opacity: 0.7 }}>Match starts in</div>
+        <div style={{ fontSize: 30, fontWeight: 700, color: "#fff", fontVariantNumeric: "tabular-nums" }}>
+          {fmtCountdown(left)}
+        </div>
+        <div style={{ fontSize: 11, opacity: 0.6 }}>Live TV match shuru hote hi yahan chalegi</div>
       </div>
     )
   }
 
+  const src = `${MATCH_TV_URL}/${encodeURIComponent(gmid)}${eventName ? `?name=${encodeURIComponent(eventName)}` : ""}`
   return (
-    <div ref={wrapRef} style={{ position: "relative", width: "100%", height: "100%", background: "#000" }}>
-      <SkyCasinoStream
-        game={`match-${gmid}`}
-        muted={muted}
-        className="match-tv-video"
+    <div style={{ position: "relative", width: "100%", height: "100%", background: "#000" }}>
+      <iframe
+        src={src}
+        title="Live TV"
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }}
+        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+        allowFullScreen
       />
-      <button
-        onClick={toggleMute}
-        style={{
-          position: "absolute",
-          bottom: 8,
-          right: 8,
-          zIndex: 2,
-          background: "rgba(0,0,0,.6)",
-          color: "#fff",
-          border: "none",
-          borderRadius: 4,
-          padding: "4px 10px",
-          fontSize: 13,
-          cursor: "pointer",
-        }}
-      >
-        {muted ? "🔇 Unmute" : "🔊 Mute"}
-      </button>
-      <style>{`.match-tv-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}`}</style>
     </div>
   )
 }

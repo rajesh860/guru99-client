@@ -7,7 +7,10 @@ export default defineConfig({
   server: {
       port: 5175,
     host: true,
+    allowedHosts: true,
     proxy: {
+      // 2026-11-18 dev-tunnel: ek hi ngrok URL pe guru admin /admin pe (admin DEV_BASE=/admin/ se 5176 pe)
+      "/admin": { target: "http://localhost:5176", changeOrigin: true, ws: true },
       "/bg": {
         target: "https://guru99.co",
         changeOrigin: true,
@@ -49,6 +52,45 @@ export default defineConfig({
           proxy.on("proxyReq", (proxyReq) => {
             proxyReq.setHeader("referer", "https://www.cricbuzz.com/live-cricket-scores/151107")
             proxyReq.setHeader("origin", "https://www.cricbuzz.com")
+          })
+        },
+      },
+      // LOCAL-DEV casino TV (2026-12-04): tv.sky99.co page sirf allowed referer (guru98.co) pe
+      // khulta, localhost pe 403. Dev me CasinoVideo "/xtv/<game>" kholta hai -> yahan se
+      // tv.sky99.co/casino/<game> (Referer guru98.co). Page ki same-origin files (/casino/hls.min.js,
+      // /hls/, /webrtc/) bhi yahin se, Referer = tv page (jaisa prod iframe me hota). Sirf `vite dev`.
+      "^/xtv/": {
+        target: "https://tv.sky99.co",
+        changeOrigin: true,
+        secure: true,
+        rewrite: path => path.replace(/^\/xtv\//, "/casino/"),
+        configure: (proxy) => {
+          proxy.on("proxyReq", (proxyReq) => {
+            proxyReq.removeHeader("origin")
+            proxyReq.setHeader("referer", "https://guru98.co/")
+          })
+          // tv page ka CSP frame-ancestors localhost allow nahi karta -> dev me hatao
+          proxy.on("proxyRes", (proxyRes) => {
+            delete proxyRes.headers["content-security-policy"]
+            delete proxyRes.headers["x-frame-options"]
+          })
+        },
+      },
+      "^/casino/hls\\.min\\.js": { target: "https://tv.sky99.co", changeOrigin: true, secure: true },
+      "^/(hls|webrtc)/": {
+        target: "https://tv.sky99.co",
+        changeOrigin: true,
+        secure: true,
+        cookieDomainRewrite: "",
+        configure: (proxy) => {
+          proxy.on("proxyReq", (proxyReq, req) => {
+            const game = (req.url || "").split("/")[2] || "teen20"
+            proxyReq.setHeader("referer", `https://tv.sky99.co/casino/${game}`)
+            proxyReq.setHeader("origin", "https://tv.sky99.co")
+          })
+          proxy.on("proxyRes", (proxyRes) => {
+            const loc = proxyRes.headers.location
+            if (loc) proxyRes.headers.location = loc.replace(/^https:\/\/tv\.sky99\.co/, "")
           })
         },
       },

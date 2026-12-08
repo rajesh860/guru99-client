@@ -14,7 +14,7 @@ const Casino = () => {
     { tableId: '62', name: 'Amar Akbar Anthony' },
     { tableId: '54', name: 'Andar Bahar' },
     { tableId: '59', name: 'Poker 20-20' },
-    { tableId: '55', name: '32 Cards' },
+    { tableId: '55', name: '32 Cards' }, // 2026-11-29: 32 Card B wapas chalu
     { tableId: '8',  name: 'Baccarat' },
     // { tableId: '99', name: 'Dice Game' },
   ]
@@ -42,6 +42,7 @@ const Casino = () => {
   }
 
   // Active casino games — add tableId here to enable
+  // Active casino games — add tableId here to enable (maintenance sirf andar CasinoDetail me)
   const ACTIVE_IDS = new Set<string>(['51', '52', '53', '55', '62', '99'])
 
   const handleCardClick = (e: React.MouseEvent, casino: any) => {

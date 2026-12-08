@@ -20,6 +20,9 @@ const baseQueryWithAuth: BaseQueryFn<
       if (token) {
         headers.set("Authorization", `Bearer ${token}`);
       }
+      // See dynamicBaseQuery.ts — needed so an ngrok-tunneled dev backend
+      // doesn't serve its browser-warning interstitial instead of the API.
+      headers.set("ngrok-skip-browser-warning", "true");
       return headers;
     },
   });

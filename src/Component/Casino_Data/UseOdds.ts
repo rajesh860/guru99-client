@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { normGstatus } from "../casinoDetail/gstatus";
 
 export const useOdds = (value: string) => {
   const [odds, setOdds] = useState<any>(null);
@@ -27,12 +28,9 @@ export const useOdds = (value: string) => {
                 if (!item.nation && item.nat) {
                   item.nation = item.nat;
                 }
-                item.gstatus =
-                  Number(item.gstatus) === 1
-                    ? true
-                    : Number(item.gstatus) === 0
-                      ? false
-                      : item.gstatus;
+                // gstatus normalize: components `=== "OPEN"` check karte hain.
+                // "1"/1 -> "OPEN", "0"/0 -> "SUSPENDED", already-"OPEN" jaisa hai waisa.
+                item.gstatus = normGstatus(item.gstatus);
                 item.pnl = pnl[item.sid] || 0;
                 res.t2BySid[item.sid] = item;
               });

@@ -117,6 +117,11 @@ const PlaceBetModal = ({ isOpen, onClose, selectedPlayer, matchId, game = "teen2
       snackbarUtil.error("Betting is suspended for this round")
       return
     }
+    // 0 / blank rate pe bet allowed nahi (lay 0 jaise suspended odds)
+    if (!(parseFloat(String(selectedPlayer?.rate ?? "")) > 0)) {
+      snackbarUtil.error("Is rate (0) pe bet allowed nahi")
+      return
+    }
     if (!amount || parseFloat(amount) <= 0) {
       snackbarUtil.error("Please enter a valid amount")
       return

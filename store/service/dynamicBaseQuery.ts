@@ -22,6 +22,13 @@ export const dynamicBaseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBas
       if (token) {
         headers.set("Authorization", `Bearer ${token}`);
       }
+      // When VITE_API_BASE_URL is an ngrok tunnel (local dev backend shared via
+      // ngrok), ngrok's free-tier interstitial "visit site" warning page serves
+      // in place of the real API response unless this header is set — it has no
+      // CORS headers of its own, so the browser reports it as a CORS failure.
+      // Harmless to send against a real domain; the backend already allows this
+      // header (confirmed in its own CORS config).
+      headers.set("ngrok-skip-browser-warning", "true");
       return headers;
     },
   });

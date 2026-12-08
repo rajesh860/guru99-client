@@ -233,6 +233,13 @@ $loss:    #ff5252;
   font-weight: 800;
   color: #fff;
   transition: opacity 0.15s;
+  // 2026-11-30: lay cell <div> hai (button nahi) — text beech me rakho, back jaisa
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0;
+  line-height: 1;
 
   &:active:not(:disabled) { opacity: 0.75; }
   &--back { background: rgba(64,135,251,0.9); }

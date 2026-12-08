@@ -20,6 +20,7 @@ import RoundDetailModal from "./RoundDetailModal"
 import cardBack from "../../../../public/casino/cardBack.png"
 import { getCardImage } from "../../../utils/cardImage"
 import CasinoVideo from "../CasinoVideo"
+import { normGameData } from "../gstatus"
 
 interface SelectedPlayerType {
   gstatus: string
@@ -65,6 +66,10 @@ const TeenPattiGame = () => {
 
   const slug = tableIdtoUrl[id]
 
+  // Cards guru WS se.
+  const cardMid = wsData?.t1?.mid
+  const cardOf = (key: string) => wsData?.t1?.[key]
+
   const [trigger, { data: betPlaceResponse, isLoading }] = useBetPlaceMutation()
 
   // Always fetch open bets (no button needed)
@@ -87,7 +92,9 @@ const TeenPattiGame = () => {
   useEffect(() => {
     console.log("🚀 Connecting to WebSocket...");
     
-    const ws = new WebSocket(`${import.meta.env.VITE_WS_BASE_URL}/ws/casino`);
+    // LOCAL-DEV (2026-12-04): VITE_TEEN20_WS_URL (sirf .env.guru98.local me) = bet99 teen20 local
+    // relay; set na ho (prod build) to hamesha live VITE_WS_BASE_URL.
+    const ws = new WebSocket(`${import.meta.env.VITE_TEEN20_WS_URL || import.meta.env.VITE_WS_BASE_URL}/ws/casino`);
     
     ws.onopen = () => {
       console.log("✅ WebSocket Connected!");
@@ -107,7 +114,7 @@ const TeenPattiGame = () => {
         
         // Update state with WebSocket data
         if (data.type === 'gameData' && data.game === 'teen20') {
-          setWsData(data);
+          setWsData(normGameData(data));
         }
       } catch (error) {
         console.error("❌ Parse error:", error);
@@ -214,12 +221,9 @@ const TeenPattiGame = () => {
           </div>
 
           <div className="game-section">
-            <CasinoVideo qnId="3030" title="Teenpatti 2020" />
+            <CasinoVideo qnId="3030" title="Teenpatti 2020" secsLeft={remainingSecs} />
 
-            {/* Countdown Timer */}
-            <div className={`tp-timer ${countdown === "00:00" ? "tp-timer--closed" : "tp-timer--open"}`}>
-              {countdown === "00:00" ? "BETTING CLOSED" : countdown}
-            </div>
+            {/* Countdown ab TV ke right-bottom ring me (CasinoVideo) — neeche wali strip hata di */}
 
             {/* Minimal layout; expand with card visuals if needed */}
             <div className="card-area-box-teenpatti">
@@ -227,15 +231,15 @@ const TeenPattiGame = () => {
               <div className="card-area-left-col">
                 <div className="top-card">
                   <img
-                    src={getCardImage(wsData?.t1?.C1)}
+                    src={getCardImage(cardOf("C1"))}
                     alt="Player A card 1"
                   />
                   <img
-                    src={getCardImage(wsData?.t1?.C2)}
+                    src={getCardImage(cardOf("C2"))}
                     alt="Player A card 2"
                   />
                   <img
-                    src={getCardImage(wsData?.t1?.C3)}
+                    src={getCardImage(cardOf("C3"))}
                     alt="Player A card 3"
                   />
                 </div>
@@ -245,15 +249,15 @@ const TeenPattiGame = () => {
               <div className="card-area-right-col">
                 <div className="top-card">
                   <img
-                    src={getCardImage(wsData?.t1?.C4)}
+                    src={getCardImage(cardOf("C4"))}
                     alt="Player B card 1"
                   />
                   <img
-                    src={getCardImage(wsData?.t1?.C5)}
+                    src={getCardImage(cardOf("C5"))}
                     alt="Player B card 2"
                   />
                   <img
-                    src={getCardImage(wsData?.t1?.C6)}
+                    src={getCardImage(cardOf("C6"))}
                     alt="Player B card 3"
                   />
                 </div>

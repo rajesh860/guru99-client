@@ -9,6 +9,8 @@ import Lucky7RoundDetailModal from "./Lucky7RoundDetailModal"
 import { getCardImage } from "../../../utils/cardImage"
 import "./Lucky7.scss"
 import CasinoVideo from "../CasinoVideo"
+import CasinoRoundPL from "../CasinoRoundPL"
+import { normGameData } from "../gstatus"
 
 
 const Lucky7: React.FC = () => {
@@ -37,7 +39,7 @@ const Lucky7: React.FC = () => {
       try {
         const msg = JSON.parse(event.data)
         if (msg.type === "gameData" && msg.game === "lucky7eu") {
-          setWsData(msg)
+          setWsData(normGameData(msg))
         }
       } catch {
         // ignore parse errors
@@ -127,6 +129,7 @@ const isSuspended = (item: any) => !item || item.gstatus !== "OPEN" || remaining
   const resultHistory: any[] = wsData?.t3 ?? []
   const roundId = wsData?.t1?.mid ?? wsData?.roundId ?? ""
   const videoId = videoIdById[id ?? ""] ?? "3032"
+  // Card guru WS se.
   const c1 = wsData?.t1?.C1
 
   useEffect(() => {
@@ -159,16 +162,17 @@ const isSuspended = (item: any) => !item || item.gstatus !== "OPEN" || remaining
             <div className="l7n-card-label-text">Card</div>
           </div>
           <div className="l7n-video-area">
-            <CasinoVideo qnId={videoId} title="Lucky 7 - B" />
+            <CasinoVideo qnId={videoId} title="Lucky 7 - B" secsLeft={remainingSecs} />
           </div>
         </div>
 
-        <div className={`l7n-timer ${countdown === "00:00" ? "l7n-timer--closed" : "l7n-timer--open"}`}>
-          {countdown === "00:00" ? "BETTING CLOSED" : countdown}
-        </div>
+        {/* Countdown ab TV ke right-bottom ring me (CasinoVideo) — strip hata di */}
 
         <div className="l7n-main-bets">
           <div className="l7n-main-bet-col">
+            <div className="l7n-pl">
+              <CasinoRoundPL game="lucky7eu" roundId={roundId} name="Low" />
+            </div>
             <div className="l7n-rate-label">{lowOption?.rate ?? "0.95"}</div>
             <button
               className={`l7n-main-btn l7n-low-btn ${isSuspended(lowOption) ? "l7n-main-btn--suspended" : ""}`}
@@ -181,16 +185,12 @@ const isSuspended = (item: any) => !item || item.gstatus !== "OPEN" || remaining
                 </div>
               )}
             </button>
-            <div className="l7n-pl">
-              {lowOption?.pnl !== undefined && lowOption.pnl !== 0 ? (
-                <span style={{ color: lowOption.pnl > 0 ? "#00e676" : "#ff5252" }}>
-                  {lowOption.pnl}
-                </span>
-              ) : <span>0</span>}
-            </div>
           </div>
 
           <div className="l7n-main-center">
+            <div className="l7n-pl">
+              <CasinoRoundPL game="lucky7eu" roundId={roundId} name="Mid" />
+            </div>
             <button
               className={`l7n-seven-wrap ${isSuspended(card7Option) ? "l7n-seven-wrap--suspended" : ""}`}
               // onClick={() => handleRateClick(card7Option)}
@@ -203,16 +203,12 @@ const isSuspended = (item: any) => !item || item.gstatus !== "OPEN" || remaining
                 </div>
               )}
             </button>
-            <div className="l7n-pl">
-              {card7Option?.pnl !== undefined && card7Option.pnl !== 0 ? (
-                <span style={{ color: card7Option.pnl > 0 ? "#00e676" : "#ff5252" }}>
-                  {card7Option.pnl}
-                </span>
-              ) : <span>0</span>}
-            </div>
           </div>
 
           <div className="l7n-main-bet-col">
+            <div className="l7n-pl">
+              <CasinoRoundPL game="lucky7eu" roundId={roundId} name="High" />
+            </div>
             <div className="l7n-rate-label">{highOption?.rate ?? "0.95"}</div>
             <button
               className={`l7n-main-btn l7n-high-btn ${isSuspended(highOption) ? "l7n-main-btn--suspended" : ""}`}
@@ -225,13 +221,6 @@ const isSuspended = (item: any) => !item || item.gstatus !== "OPEN" || remaining
                 </div>
               )}
             </button>
-            <div className="l7n-pl">
-              {highOption?.pnl !== undefined && highOption.pnl !== 0 ? (
-                <span style={{ color: highOption.pnl > 0 ? "#00e676" : "#ff5252" }}>
-                  {highOption.pnl}
-                </span>
-              ) : <span>0</span>}
-            </div>
           </div>
         </div>
 

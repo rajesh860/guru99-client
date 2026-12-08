@@ -34,6 +34,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <title>Guru99</title>
+    <script>
+      // guru98.co deploys use the "Guru98" document title instead of Guru99's.
+      (function() {
+        if (window.location.hostname.toLowerCase().includes('guru98')) {
+          document.title = 'Guru98';
+        }
+      })();
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>

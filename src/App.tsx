@@ -9,6 +9,7 @@ import "slick-carousel/slick/slick-theme.css"
 import LayoutOld from "./Component/LayoutOld"
 import { ThemeProvider } from "./context/ThemeContext"
 import Maintenance from "./Pages/Maintenance/Maintenance"
+import ComingSoon from "./Component/casinoDetail/ComingSoon"
 
 // Set to true to lock the entire site and show only the maintenance page.
 const MAINTENANCE_MODE = false
@@ -33,9 +34,12 @@ const ChangePassword = lazy(
 const Casino = lazy(() => import("./Pages/Casino/Casino"))
 const CasinoDetail = lazy(() => import("./Pages/Casino/CasinoDetail"))
 const Matka = lazy(() => import("./Pages/matka"))
-const DicePage    = lazy(() => import("./Pages/Dice/DicePage"))
+// Dice and Roulette are disabled (see routes below, which now render
+// ComingSoon) — these lazy imports are unused while that's the case, kept
+// here commented so re-enabling is a two-line flip.
+// const DicePage    = lazy(() => import("./Pages/Dice/DicePage"))
 const AviatorGame = lazy(() => import("./Pages/Aviator/AviatorGame"))
-const RouletteGame = lazy(() => import("./Component/casinoDetail/Roulette/Roulette"))
+// const RouletteGame = lazy(() => import("./Component/casinoDetail/Roulette/Roulette"))
 const MatkaDetail = lazy(() => import("./Pages/matkaDetail"))
 const AllCasinoResults = lazy(() => import("./Pages/AllCasinoResults/AllCasinoResults"))
 const LudoList = lazy(() => import("./Component/casinoDetail/Ludo/LudoList"))
@@ -57,7 +61,7 @@ const ScrollToTop = () => {
 
 const App = () => {
   useEffect(() => {
-    document.title = "Guru99"
+    document.title = window.location.hostname.toLowerCase().includes("guru98") ? "Guru98" : "Guru99"
   }, [])
   if (MAINTENANCE_MODE) {
     return (
@@ -85,9 +89,10 @@ const App = () => {
               <Route path="/" element={<Layout />}>
                 <Route path="/main" element={<Dashboard />} />
                 <Route path="/satta-matka" element={<Matka />} />
-                <Route path="/dice" element={<DicePage />} />
+                {/* Dice and Roulette disabled for now — show Coming Soon instead of the real game */}
+                <Route path="/dice" element={<ComingSoon />} />
                 <Route path="/aviator" element={<AviatorGame />} />
-                <Route path="/roulette" element={<RouletteGame />} />
+                <Route path="/roulette" element={<ComingSoon />} />
                 <Route path="/satta-matka/:gameName" element={<MatkaDetail />} />
                 {/* Casino routes — list + detail active, others blocked */}
                 <Route path="/casino-list"       element={<Casino />} />

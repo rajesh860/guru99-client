@@ -1,6 +1,9 @@
 import './styles.scss'
 import { useEffect, useRef, useState } from 'react'
 
+// bet99-score ke runs/overs scorecard pe mat lagao (sirf batting team) — 2026-10-22
+const BET99_SCORE_OVERRIDE = false
+
 interface Innings {
   runs: number
   wickets: number
@@ -795,7 +798,9 @@ function normalizeScoreData(input: any): ScoreData | null {
     }
 
     // bet99 scores onto the right teams (limited overs, only when bet99 mapped both sides).
-    if (bet99SideKeys && battingFromBet99 && battingTeamKey === battingFromBet99 && !isTestLike) {
+    // 2026-10-22: bet99 se SIRF batting team lete hain (battingFromBet99 signal upar). Runs/overs hamesha
+    // backend se — bet99 ka scoreboard atak jaata hai (NZ v India: bet99 "4-0 (0.3)", match 2 over aage tha).
+    if (BET99_SCORE_OVERRIDE && bet99SideKeys && battingFromBet99 && battingTeamKey === battingFromBet99 && !isTestLike) {
       const inn = bet99InningsFor(bet99SideKeys[0], bet99SideKeys[1], battingFromBet99)
       if (inn) {
         fixedInnings = {

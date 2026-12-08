@@ -9,6 +9,11 @@ import {
 } from "../../../store/service/userServices/userServices"
 import snackbarUtil from "../../utils/Snackbar"
 
+// guru98.co build ships its own "Guru98" wordmark instead of reusing Guru99's.
+const LOGO_SRC = import.meta.env.VITE_CLIENT_DOMAIN === "guru98.co"
+  ? "/logo/login-guru98.png"
+  : "/logo/login.png"
+
 const NAV_ITEMS = [
   { to: "/inplay",         icon: "/img/crick.png",     label: "In Play" },
   { to: "/satta-matka",    icon: "/casino/matka.png",  label: "Matka" },
@@ -44,7 +49,9 @@ const Header = () => {
   const summary           = pendingBetsData?.summary
 
   const { data: userBalance } = useGetUserBalanceQuery(undefined, {
-    pollingInterval: 1000,
+    pollingInterval: 30000, // 2026-10-31: 10s -> 30s; bet lagte hi "Wallet" invalidate se turant
+    skipPollingIfUnfocused: true,
+    refetchOnFocus: true,
     refetchOnMountOrArgChange: true,
     skip: !token,
   })
@@ -68,7 +75,7 @@ const Header = () => {
       <header className="hdr">
         {/* Logo */}
         <Link to="/main" className="hdr__logo">
-          <img src="/logo/login.png" alt="logo" />
+          <img src={LOGO_SRC} alt="logo" />
         </Link>
 
         {/* User info */}

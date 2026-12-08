@@ -9,7 +9,7 @@ const BottomNav = () => {
   const animRef  = useRef<number | null>(null)
   const pausedRef = useRef(false)
 
-  const { data } = useActiveMatchQuery(undefined, { pollingInterval: 10000 })
+  const { data } = useActiveMatchQuery(undefined, { pollingInterval: 10000, skipPollingIfUnfocused: true })
 
   const liveMatches     = data?.data?.live     || []
   const upcomingMatches = data?.data?.upcoming || []

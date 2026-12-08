@@ -2,6 +2,7 @@ import "./styles.scss"
 
 
 import BackBtn from "../../BackBtn/BackBtn"
+import CasinoVideo from "../CasinoVideo"
 import { useBetPlaceMutation } from "../../../../store/service/casino/casinoServices"
 import { Link, useParams } from "react-router-dom"
 import { useOdds } from "../../Casino_Data/UseOdds"
@@ -130,11 +131,7 @@ const AndarBhar = () => {
           </div>
           <div className="game-section">
             <div style={{ position: "relative" }}>
-              <iframe
-                src="https://alpha-g.qnsports.live/route/rih2.php?id=3053"
-                title="TeenPatti Stream"
-                allowFullScreen
-              ></iframe>
+              <CasinoVideo qnId="3053" title="Andar Bahar 20" />
               <div className="timer">{odds && countdown}</div>
             </div>
 <div className="casino-iframe-card-area">

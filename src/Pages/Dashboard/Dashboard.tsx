@@ -1,7 +1,6 @@
 import "./dash.scss"
 import { useState, useEffect } from "react"
 import { Link } from "react-router-dom"
-import LudoLaunchModal from "../../Component/LudoLaunchModal/LudoLaunchModal"
 import {
   FaFileAlt,
   FaBook,
@@ -58,6 +57,7 @@ const Dashboard = () => {
       link: "/casino/detail/99",
       gradient: "linear-gradient(135deg, #f7971e 0%, #ffd200 100%)",
       color: "#ffd200",
+      comingSoon: true,
     },
     {
       icon: <img src="/img/aviator.png" alt="Aviator" style={{ width: "52px", height: "52px", objectFit: "contain", transform: "rotate(-20deg)" }} />,
@@ -75,7 +75,7 @@ const Dashboard = () => {
       link: "/roulette",
       gradient: "linear-gradient(135deg, #eb3349 0%, #6b1414 100%)",
       color: "#eb3349",
-      comingSoon: false,
+      comingSoon: true,
     },
     {
       icon: <img src="/img/ludo.png" alt="Ludo" style={{ width: "52px", height: "52px", objectFit: "contain" }} />,
@@ -154,7 +154,6 @@ const Dashboard = () => {
 
   return (
     <div className={`modern-dashboard ${visible ? "page-visible" : ""}`}>
-      <LudoLaunchModal />
       {/* Hero Section */}
       {/* <div className="dashboard-hero">
         <div className="hero-content">

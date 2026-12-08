@@ -9,6 +9,7 @@ import PlaceBetModal from "../teenPatti/PlaceBetModal"
 import "../teenPatti/styles.scss"
 import "./ThirtyTwoCard.scss"
 import CasinoVideo from "../CasinoVideo"
+import { normGameData } from "../gstatus"
 
 const VIDEO_BASE = "https://alpha-g.qnsports.live/route/rih2.php?id="
 
@@ -86,7 +87,7 @@ const ThirtyTwoCard = () => {
     ws.onmessage = (e) => {
       try {
         const msg = JSON.parse(e.data)
-        if (msg.type === "gameData" && msg.game === "card32eu") setWsData(msg)
+        if (msg.type === "gameData" && msg.game === "card32eu") setWsData(normGameData(msg))
       } catch {}
     }
     ws.onerror = () => {}
@@ -286,9 +287,11 @@ const ThirtyTwoCard = () => {
                       <button className="tc32-btn tc32-btn--back" onClick={() => handleBet(item, true)}>
                         {b1}
                       </button>
-                      <button className="tc32-btn tc32-btn--lay" onClick={() => handleBet(item, false)}>
+                      {/* 32 Card: LAY (khai) ka RATE dikhta hai par bet place NAHI hoti
+                          (backend bhi reject karta). Rate visible, cell non-clickable. */}
+                      <div className="tc32-btn tc32-btn--lay tc32-lay-locked" title="Lay not allowed for 32 Card" style={{ cursor: "not-allowed" }}>
                         {l1}
-                      </button>
+                      </div>
                     </>
                   )}
                 </div>

@@ -1,4 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit"
+import { setupListeners } from "@reduxjs/toolkit/query"
 import { authApi } from "./service/authService"
 import { userList } from "./service/userServices/userServices"
 import { oddsData } from "./service/odds/oddsServices"
@@ -46,3 +47,6 @@ export const store = configureStore({
       .concat(rouletteApi.middleware)
       .concat(ludoApi.middleware),
 })
+
+// Tab focus/visibility track — hidden tab me polling rukti hai (skipPollingIfUnfocused), wapas aane pe refetch
+setupListeners(store.dispatch)

@@ -8,6 +8,8 @@ import DT20RoundDetailModal from "./DT20RoundDetailModal"
 import "./DragonTiger20.scss"
 import { getCardImage } from "../../../utils/cardImage"
 import CasinoVideo from "../CasinoVideo"
+import CasinoRoundPL from "../CasinoRoundPL"
+import { normGameData } from "../gstatus"
 
 const DragonTiger20: React.FC = () => {
   const { id } = useParams<{ id: string }>()
@@ -35,7 +37,7 @@ const DragonTiger20: React.FC = () => {
       try {
         const msg = JSON.parse(event.data)
         if (msg.type === "gameData" && msg.game === "dt20") {
-          setWsData(msg)
+          setWsData(normGameData(msg))
         }
       } catch {}
     }
@@ -122,6 +124,9 @@ const DragonTiger20: React.FC = () => {
 
   const roundId = wsData?.t1?.mid ?? wsData?.roundId ?? ""
 
+  // Cards guru WS se.
+  const cardOf = (key: string) => wsData?.t1?.[key]
+
   return (
     <>
       <CasinoGameSelect currentId="52" />
@@ -141,39 +146,30 @@ const DragonTiger20: React.FC = () => {
         {/* Video + cards wrapper */}
         <div className="dt20-video-wrapper">
           <div className="dt20-video-area">
-            <CasinoVideo qnId="3035" title="20-20 Dragon Tiger" />
+            <CasinoVideo qnId="3035" title="20-20 Dragon Tiger" secsLeft={remainingSecs} />
           </div>
 
           {/* Cards overlay — server sends "1" when hidden, actual code when revealed */}
           <div className="dt20-cards-overlay">
             <div className="dt20-card-wrap">
               <div className="dt20-flip-label dt20-flip-label--dragon">D</div>
-              <img src={getCardImage(wsData?.t1?.C1)} alt="Dragon card" className="dt20-card-img" />
+              <img src={getCardImage(cardOf("C1"))} alt="Dragon card" className="dt20-card-img" />
             </div>
             <div className="dt20-card-wrap">
               <div className="dt20-flip-label dt20-flip-label--tiger">T</div>
-              <img src={getCardImage(wsData?.t1?.C2)} alt="Tiger card" className="dt20-card-img" />
+              <img src={getCardImage(cardOf("C2"))} alt="Tiger card" className="dt20-card-img" />
             </div>
           </div>
         </div>
 
-        {/* Timer */}
-        <div className={`dt20-timer ${countdown === "00:00" ? "dt20-timer--closed" : "dt20-timer--open"}`}>
-          {countdown === "00:00" ? "BETTING CLOSED" : countdown}
-        </div>
+        {/* Countdown ab TV ke right-bottom ring me (CasinoVideo) — strip hata di */}
 
         {/* Main betting buttons */}
         <div className="dt20-main-bets">
           {/* Dragon */}
           <div className="dt20-main-bet-col">
             <div className="dt20-pl">
-              {dragonMain?.pnl !== undefined && dragonMain.pnl !== 0 ? (
-                <span style={{ color: dragonMain.pnl > 0 ? "#00e676" : "#ff5252" }}>
-                  {dragonMain.pnl}
-                </span>
-              ) : (
-                <span>0</span>
-              )}
+              <CasinoRoundPL game="dt20" roundId={roundId} name="Dragon" />
             </div>
             <button
               className={`dt20-main-btn dt20-dragon-btn ${isSuspended(dragonMain) ? "dt20-main-btn--suspended" : ""}`}
@@ -192,13 +188,7 @@ const DragonTiger20: React.FC = () => {
           {/* Tie */}
           <div className="dt20-main-bet-col">
             <div className="dt20-pl">
-              {tieMain?.pnl !== undefined && tieMain.pnl !== 0 ? (
-                <span style={{ color: tieMain.pnl > 0 ? "#00e676" : "#ff5252" }}>
-                  {tieMain.pnl}
-                </span>
-              ) : (
-                <span>0</span>
-              )}
+              <CasinoRoundPL game="dt20" roundId={roundId} name="Tie" />
             </div>
             <button
               className={`dt20-main-btn dt20-tie-btn ${isSuspended(tieMain) ? "dt20-main-btn--suspended" : ""}`}
@@ -217,13 +207,7 @@ const DragonTiger20: React.FC = () => {
           {/* Tiger */}
           <div className="dt20-main-bet-col">
             <div className="dt20-pl">
-              {tigerMain?.pnl !== undefined && tigerMain.pnl !== 0 ? (
-                <span style={{ color: tigerMain.pnl > 0 ? "#00e676" : "#ff5252" }}>
-                  {tigerMain.pnl}
-                </span>
-              ) : (
-                <span>0</span>
-              )}
+              <CasinoRoundPL game="dt20" roundId={roundId} name="Tiger" />
             </div>
             <button
               className={`dt20-main-btn dt20-tiger-btn ${isSuspended(tigerMain) ? "dt20-main-btn--suspended" : ""}`}

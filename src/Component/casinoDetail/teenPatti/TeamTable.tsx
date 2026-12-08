@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import "./TeamTable.scss";
 import PlaceBetModal from "./PlaceBetModal";
+import CasinoRoundPL from "../CasinoRoundPL";
 import { FaLock } from "react-icons/fa";
 
 interface SelectedPlayerType {
@@ -100,7 +101,11 @@ const TeamTable: React.FC<TeamTableProps> = ({ data, handleRateClick, liabilityD
 
         {[playerA, playerB].map((player, i) => (
           <div className="tpb-row" key={player?.sid ?? i}>
-            <div className="tpb-name">{player?.nation ?? (i === 0 ? "Player A" : "Player B")}</div>
+            <div className="tpb-name">
+              {player?.nation ?? (i === 0 ? "Player A" : "Player B")}
+              {/* 2026-12-06 (user): round P/L sky jaisa — /casino/round-pl book[player] */}
+              <CasinoRoundPL game="teen20" roundId={(data?.t1 as any)?.mid ?? ""} name={player?.nation ?? (i === 0 ? "Player A" : "Player B")} />
+            </div>
             {renderCell(player, true)}
             {renderCell(player, false)}
           </div>

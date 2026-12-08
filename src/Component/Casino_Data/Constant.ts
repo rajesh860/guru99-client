@@ -57,7 +57,7 @@ export const tableIdtoUrl = {
   "58": "poker",
   "59": "poker20",
   "54": "ab20",
-  "61": "meta-Teen",
+  "61": "dtl20",
   "56": "aaa",
   "62":"aaa"
 };

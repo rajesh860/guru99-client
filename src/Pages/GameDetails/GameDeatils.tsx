@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-restricted-imports */
 import { useParams, useSearchParams } from "react-router-dom"
-import { useGetTeamPLQuery, useGetFancyPnlByMatchQuery } from "../../../store/service/userServices/userServices"
+import { useGetTeamPLQuery, useGetFancyPnlByMatchQuery, useGetLedgerByBeventIdQuery } from "../../../store/service/userServices/userServices"
 import { useMarketLimitsQuery } from "../../../store/service/odds/oddsServices"
 import Betslip from "./Betslip"
 import Fancy from "./Fancy/Fancy"
@@ -30,6 +30,7 @@ import {
 import { j } from "vitest/dist/reporters-w_64AS5f.js"
 import OddsButton from "./OddsButton"
 import CricketScoreCard from "../../Component/CricketScoreCard"
+import AllpanelScoreboard from "../../Component/AllpanelScoreboard"
 import MatchTvStream from "../../Component/MatchTvStream"
 import { useGetLiveCricketScoreQuery, useGetBallFeedsQuery, useGetBet99ScoreQuery } from "../../../store/service/cricketScore/cricketScoreService"
 import { useTheme } from "../../context/ThemeContext"
@@ -54,32 +55,50 @@ const GameDeatils = () => {
   // Team P&L API call
   const { data: teamPLData } = useGetTeamPLQuery(
     { beventId: id || "" },
-    { skip: !id, pollingInterval: 2000 }
+    // 2026-10-31 load fix: 2s -> 30s; bet lagte hi invalidate se turant refresh
+    { skip: !id, pollingInterval: 30000, skipPollingIfUnfocused: true, refetchOnFocus: true }
   )
 
   // Session (fancy) P/L for this match — shown next to the "Session" ribbon title
   const clientUserId = localStorage.getItem("userId") || ""
   const { data: fancyPnlData } = useGetFancyPnlByMatchQuery(
     { userId: clientUserId, gmid: gmid || "" },
-    { skip: !clientUserId || !gmid, pollingInterval: 3000 }
+    { skip: !clientUserId || !gmid, pollingInterval: 30000, skipPollingIfUnfocused: true, refetchOnFocus: true }
+  )
+  // Match ledger (GET /my-ledger/:beventId) → summary.fancyPL = net session P/L (after commission)
+  const { data: matchLedgerData } = useGetLedgerByBeventIdQuery(
+    { beventId: id || "" },
+    { skip: !id, pollingInterval: 30000, skipPollingIfUnfocused: true, refetchOnFocus: true }
   )
   const sessionPL: number | null = (() => {
+    const ls: any = (matchLedgerData as any)?.data?.summary ?? (matchLedgerData as any)?.summary
+    const lv = ls?.fancyPL ?? ls?.fancyAmt
+    if (lv != null && lv !== "" && !isNaN(Number(lv))) return Number(lv)
+    // fallback: previous source
     const d: any = fancyPnlData?.data ?? fancyPnlData
     const v = d?.netPL
     return typeof v === "number" ? v : (v != null && !isNaN(Number(v)) ? Number(v) : null)
   })()
 
 
-  // Per-match market limits (min/max) — 5s polling
+  // Per-match market limits (min/max) — 60s (kabhi-kabhi hi badalte hain; bet server pe validate hoti hai)
   const { data: marketLimitsData } = useMarketLimitsQuery(id || "", {
     skip: !id,
-    pollingInterval: 5000,
+    pollingInterval: 60000,
+    skipPollingIfUnfocused: true,
+    refetchOnFocus: true,
   })
 
   // Live cricket score API
+  // 2026-10-31: score ab AllpanelScoreboard iframe se. Purani 3 score APIs sirf tab chalti hain
+  // jab iframe me us match ka score na ho (fallback CricketScoreCard dikhana pade).
+  const [scoreFallback, setScoreFallback] = useState(false)
+  const needOldScore = scoreFallback && scorecardState !== "hidden"
+
   const { data: liveScoreResponse } = useGetLiveCricketScoreQuery(id || "", {
-    skip: !id,
-    pollingInterval: 1000,
+    skip: !id || !needOldScore,
+    pollingInterval: 8000,
+    skipPollingIfUnfocused: true,
   })
 
   // Extract matchKey from live score response (from v1 mfkey or direct matchKey field)
@@ -94,13 +113,14 @@ const GameDeatils = () => {
   // Ball-by-ball feeds from external cricket API
   const { data: ballFeedsData } = useGetBallFeedsQuery(
     { matchKey: _matchKey },
-    { skip: !_matchKey, pollingInterval: 2000 }
+    { skip: !_matchKey || !needOldScore, pollingInterval: 8000, skipPollingIfUnfocused: true }
   )
 
   // bet99-score (sky99) — independent "who's batting" cross-check, keyed by gmid
   const { data: bet99ScoreData } = useGetBet99ScoreQuery(gmid || "", {
-    skip: !gmid,
-    pollingInterval: 1000,
+    skip: !gmid || !needOldScore,
+    pollingInterval: 8000,
+    skipPollingIfUnfocused: true,
   })
 
   // Merge ball feeds as v1 into score data
@@ -563,8 +583,15 @@ const amountInputRef = useRef<HTMLInputElement>(null)
       )} */}
 
       {/* Scorecard */}
+      {/* 2026-10-29: allpanel jaisa exact scoreboard (embed); data na ho to purana CricketScoreCard */}
       {scorecardState !== 'hidden' && id && (
-        <CricketScoreCard scoreData={finalScoreData} />
+        <AllpanelScoreboard
+          gmid={gmid || id}
+          theme="dark"
+          accent={themeName === "light" ? "#EFB32D" : "#4087fb"}
+          fallback={<CricketScoreCard scoreData={finalScoreData} />}
+          onUnavailableChange={setScoreFallback}
+        />
       )}
 
      

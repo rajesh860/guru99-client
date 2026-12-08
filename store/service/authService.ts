@@ -13,7 +13,15 @@ export const authApi = createApi({
         body,
       }),
     }),
+    // Demo ID — sirf appUrl, password nahi (backend 2026-10-26)
+    demoLogin: build.mutation<LoginResponse, { appUrl: string }>({
+      query: (body) => ({
+        url: "/auth/demo-login",
+        method: "POST",
+        body,
+      }),
+    }),
   }),
 });
 
-export const { useLoginMutation } = authApi;
+export const { useLoginMutation, useDemoLoginMutation } = authApi;

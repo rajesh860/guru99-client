@@ -7,6 +7,10 @@ import Slide, { type SlideProps } from "@mui/material/Slide"
 import { Provider } from "react-redux"
 import { store } from "../store/store"
 import { SnackbarUtilsConfigurator } from "./utils/Snackbar"
+import { showMaintenance } from "./maintenance"
+
+// guru98.co maintenance — false karke redeploy karo to site wapas chalu
+const MAINTENANCE = false
 
 // A stale cached index.html can keep referencing a lazy chunk that a later deploy has
 // since deleted — a plain reload() can still be served that same cached HTML from the
@@ -25,7 +29,9 @@ window.addEventListener('vite:preloadError', () => {
 
 const container = document.getElementById("root")
 
-if (container) {
+if (container && MAINTENANCE) {
+  showMaintenance(container, { logo: "/logo/login-guru98.png", accent: "#EFB32D", name: "Guru98" })
+} else if (container) {
   const root = createRoot(container)
 
   const SlideDownTransition = (props: SlideProps) => (

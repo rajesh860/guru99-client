@@ -793,3 +793,12 @@ table {
   object-fit: contain;
   background: #000;
 }
+
+// 2026-12-07 (user): mobile pe casino TV iframe ki height 100% — fixed 300/400px
+// box hata ke 16:9 aspect fill. Ring-wrapper (CasinoVideo) height:100% deta hai.
+@media screen and (max-width: 768px) {
+  .game-section iframe,
+  .sky-casino-video {
+    height: 100% !important;
+  }
+}
