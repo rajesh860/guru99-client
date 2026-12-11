@@ -112,26 +112,28 @@ export const themes: Record<string, Theme> = {
   //     bgPanel: '#3d2213',
   //   },
   // },
+  // 2026-12-08: clean modern WHITE theme (guru client default). Soft off-white page,
+  // pure-white cards, near-black text, indigo brand accent, white header.
   light: {
     name: 'Light',
     colors: {
       primary: '#5B3FE0',
-      secondary: '#3B2A99',
+      secondary: '#4631B8',
       accent: '#FF7A45',
-      background: '#F6F5FB',
+      background: '#F3F5FA',
       surface: '#ffffff',
-      text: '#111827',
-      textSecondary: '#6b7280',
-      border: '#e5e7eb',
-      success: '#16a34a',
-      error: '#F0645A',
+      text: '#161822',
+      textSecondary: '#6B7280',
+      border: '#E8EBF2',
+      success: '#16A34A',
+      error: '#EF4444',
       warning: '#F59E0B',
-      info: '#26C6DA',
+      info: '#2E7CF6',
       cardBg: '#ffffff',
-      headerBg: '#000000',
-      sidebarBg: '#5B3FE0',
-      gradient: 'linear-gradient(135deg, #5B3FE0 0%, #3B2A99 100%)',
-      bgPanel: '#f3f4f6',
+      headerBg: '#ffffff',
+      sidebarBg: '#ffffff',
+      gradient: 'linear-gradient(135deg, #5B3FE0 0%, #4631B8 100%)',
+      bgPanel: '#F3F5FA',
     },
   },
 }
@@ -151,9 +153,10 @@ const pickRandomThemeName = (): string => {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Always pick randomly among the available themes on every fresh load — no persisted
-  // preference, so it doesn't stick to whatever was picked (or manually chosen) before.
-  const [themeName, setThemeName] = useState<string>(pickRandomThemeName)
+  // 2026-12-08 (user): guru client ab hamesha WHITE (light) theme — pehle har load pe
+  // random dark/light pick hota tha. Ab light forced (pickRandomThemeName retained but unused).
+  const [themeName, setThemeName] = useState<string>('light')
+  void pickRandomThemeName
 
   const currentTheme = themes[themeName] || themes.dark
 
@@ -168,7 +171,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Login is a client-side route change (no full page reload), so the app never remounts and
   // the theme picked at the initial page load would otherwise stick across every login within
   // the same tab. Called explicitly on login success so each login re-randomizes too.
-  const randomizeTheme = useCallback(() => setTheme(pickRandomThemeName()), [setTheme])
+  // 2026-12-08: login pe bhi white hi rahe (pehle re-randomize karta tha)
+  const randomizeTheme = useCallback(() => setTheme('light'), [setTheme])
 
   useEffect(() => {
     const root = document.documentElement

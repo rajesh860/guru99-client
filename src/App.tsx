@@ -78,6 +78,17 @@ const App = () => {
   return (
     <ThemeProvider>
       <div className="App">
+        {/* global animated ambient shapes (sab pages ke bg me) */}
+        <div className="gx-ambient" aria-hidden>
+          <span className="sh box-dot b1" />
+          <span className="sh box-dash b2" />
+          <span className="sh ring r1" />
+          <span className="sh ring r2" />
+          <span className="sh plus p1" />
+          <span className="sh plus p2" />
+          <span className="sh square q1" />
+          <span className="sh pegboard pg1" />
+        </div>
         <ScrollToTop />
         <Suspense fallback={<Loading />}>
           <Routes>

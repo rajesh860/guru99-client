@@ -42,6 +42,29 @@ export const cricketScoreApi = createApi({
     getT10Score: builder.query<any, string>({
       query: (marketId: string) => `/t10score?marketId=${marketId}`,
     }),
+    // allpanel scoreboard bootstrap (same-origin /sbscore nginx proxy). gmid pe key.
+    // match-detail scoreboard jaisa hi source → team crests (homeTeam/awayTeam.logo).
+    // Same-origin HTML (proxy na ho) aaye to 2xbat.co/sbscore fallback.
+    getSbBootstrap: builder.query<any, string>({
+      queryFn: async (gmid: string) => {
+        if (!gmid) return { data: null }
+        const grab = async (url: string) => {
+          const r = await fetch(url, { credentials: "omit", cache: "no-store" })
+          const ct = r.headers.get("content-type") || ""
+          if (!r.ok || !ct.includes("json")) throw new Error("not-json")
+          return r.json()
+        }
+        try {
+          return { data: await grab(`/sbscore/${gmid}/bootstrap`) }
+        } catch {
+          try {
+            return { data: await grab(`https://2xbat.co/sbscore/${gmid}/bootstrap`) }
+          } catch {
+            return { data: null }
+          }
+        }
+      },
+    }),
     getCricbuzzLiveScore: builder.query<any, string>({
       queryFn: async (_matchId: string) => {
         try {
@@ -81,4 +104,4 @@ export const cricketScoreApi = createApi({
   }),
 })
 
-export const { useGetLiveCricketScoreQuery, useGetBallFeedsQuery, useGetBet99ScoreQuery, useGetT10ScoreQuery, useGetCricbuzzLiveScoreQuery, useGetCricbuzzScorecardQuery, useGetMyCricketScorecardQuery } = cricketScoreApi
+export const { useGetLiveCricketScoreQuery, useGetBallFeedsQuery, useGetBet99ScoreQuery, useGetT10ScoreQuery, useGetSbBootstrapQuery, useGetCricbuzzLiveScoreQuery, useGetCricbuzzScorecardQuery, useGetMyCricketScorecardQuery } = cricketScoreApi

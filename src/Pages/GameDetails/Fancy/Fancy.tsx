@@ -105,38 +105,38 @@ const Fancy = ({ fancyData, groupName, handleBetData, focusAmountInput, teamPLDa
   return (
     <div style={{ marginBottom: "8px", borderRadius: "6px", overflow: "hidden" }}>
 
-      {/* Ribbon header (matches Bookmaker) */}
+      {/* Ribbon header (matches Bookmaker) — title left, MIN/MAX right */}
       <div className="gd-ribbon" style={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)", marginBottom: "4px", gap: "0", borderRadius: "6px 6px 0 0", alignItems: "center" }}>
         <div className="gd-ribbon__left" style={{ padding: "5px 10px", minWidth: 0, overflow: "hidden" }}>
           <span className="gd-ribbon__icon">📋</span>
-          <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-            <div>
-              <span className="gd-ribbon__title">{groupName || "Session"}</span>
-              <span className="gd-ribbon__info">i</span>
-              {(groupMin > 0 || groupMax > 0) && (
-                <span className="gd-ribbon__meta" style={{ marginLeft: "6px" }}>MIN:{formatLimit(groupMin)} MAX:{formatLimit(groupMax)}</span>
-              )}
-            </div>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
+            <span className="gd-ribbon__title">{groupName || "Session"}</span>
+            <span className="gd-ribbon__info">i</span>
             {sessionPL != null && (
-              <div
-                style={{ color: sessionPL >= 0 ? "#4CAF50" : "#f44336", fontWeight: 700, fontSize: "12px" }}
-              >
+              <span style={{ color: sessionPL >= 0 ? "#16a34a" : "#dc2626", fontWeight: 800, fontSize: "12px", whiteSpace: "nowrap" }}>
                 P/M:{sessionPL >= 0 ? "+" : ""}{sessionPL}
-              </div>
+              </span>
             )}
           </div>
         </div>
-        <div style={{ position: "relative", zIndex: 1, display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4px" }}>
-          <div style={{ padding: "4px", paddingInline: 0 }}>
-            <div style={{ background: "rgb(240 121 143)", color: "#fff", padding: "8px 4px", fontSize: "13px", fontWeight: "bold", textAlign: "center", borderRadius: "4px" }}>NO</div>
+        {(groupMin > 0 || groupMax > 0) && (
+          <div className="gd-ribbon__meta" style={{ justifyContent: "flex-end" }}>
+            <span>MIN:{formatLimit(groupMin)}</span>
+            <span>MAX:{formatLimit(groupMax)}</span>
           </div>
-          <div style={{ padding: "4px", paddingInline: 0 }}>
-            <div style={{ background: "rgb(64 135 251)",  color: "#fff", padding: "8px 4px", fontSize: "13px", fontWeight: "bold", textAlign: "center", borderRadius: "4px" }}>YES</div>
-          </div>
+        )}
+      </div>
+
+      {/* Column sub-header — Session | NO YES (like Bookmaker's Market row) */}
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)", gap: "8px", marginBottom: "4px", alignItems: "center" }}>
+        <span style={{ color: "var(--color-text)", fontSize: "14px", fontWeight: "bold" }}>Session</span>
+        <div style={{ display: "flex", gap: "4px" }}>
+          <div style={{ background: "rgb(240 121 143)", width: "70px", color: "white", padding: "8px", fontSize: "14px", fontWeight: "bold", textAlign: "center", borderRadius: "4px" }}>NO</div>
+          <div style={{ background: "rgb(64 135 251)", width: "70px", color: "white", padding: "8px", fontSize: "14px", fontWeight: "bold", textAlign: "center", borderRadius: "4px" }}>YES</div>
         </div>
       </div>
 
-      {/* Single flat grid — header + all rows share same columns → perfect alignment */}
+      {/* Single flat grid — all rows share same columns → perfect alignment */}
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)" }}>
 
         {/* ── Data rows (each row = 2 grid cells) ── */}
@@ -162,7 +162,7 @@ const Fancy = ({ fancyData, groupName, handleBetData, focusAmountInput, teamPLDa
           return (
             <React.Fragment key={mid || idx}>
               {/* Left cell */}
-              <div style={{ background: themeName === "light" ? "rgb(238 238 238)" : "var(--bg-panel)", padding: "6px 10px", borderTop: "1px solid rgba(128,128,128,0.2)", borderBottom: "1px solid rgba(128,128,128,0.2)", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px", minWidth: 0, overflow: "hidden" }}>
+              <div style={{ background: themeName === "light" ? "transparent" : "var(--bg-panel)", padding: "3px 10px 4px 0", borderBottom: "1.5px dotted rgba(249,115,22,0.55)", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px", minWidth: 0, overflow: "hidden" }}>
                 <div style={{ display: "flex", flexDirection: "column", gap: "2px", minWidth: 0, overflow: "hidden" }}>
                   <span style={{ fontWeight: "800", fontSize: "13px", color: "var(--color-text)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{name}</span>
                   {(rowMin > 0 || rowMax > 0) && (
@@ -184,9 +184,9 @@ const Fancy = ({ fancyData, groupName, handleBetData, focusAmountInput, teamPLDa
               </div>
 
               {/* Right cell (odds buttons) */}
-              <div style={{ display: "flex", gap: "4px", position: "relative" }}>
+              <div style={{ display: "flex", gap: "4px", position: "relative", borderBottom: "1.5px dotted rgba(249,115,22,0.55)", paddingTop: "3px", paddingBottom: "4px", alignItems: "center" }}>
                 {isSusp && (
-                  <div style={{ position: "absolute", inset: 0, background: "rgba(22,33,62,0.9)", color: "red", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", fontWeight: "bold", zIndex: 10, borderRadius: "4px", textTransform: "uppercase" }}>
+                  <div style={{ position: "absolute", left: 0, right: 0, top: "50%", transform: "translateY(-50%)", height: "40px", background: "rgba(254,215,215,0.94)", backdropFilter: "blur(3px)", WebkitBackdropFilter: "blur(3px)", color: "red", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", fontWeight: "bold", zIndex: 10, borderRadius: "11px", textTransform: "uppercase" }}>
                     {gstatus}
                   </div>
                 )}

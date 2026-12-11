@@ -11,6 +11,21 @@ export default defineConfig({
     proxy: {
       // 2026-11-18 dev-tunnel: ek hi ngrok URL pe guru admin /admin pe (admin DEV_BASE=/admin/ se 5176 pe)
       "/admin": { target: "http://localhost:5176", changeOrigin: true, ws: true },
+      // LOCAL-DEV allpanel scoreboard: /sbscore/<gmid>/bootstrap -> cloudfront /v1/events/<gmid>/...
+      // (home match-card team logos + scorecard). Prod me nginx snippet yahi proxy karta hai.
+      // Origin/Referer hatao — cloudfront in headers ke saath 403 deta hai.
+      "/sbscore": {
+        target: "https://dzfytm4o128av.cloudfront.net",
+        changeOrigin: true,
+        secure: true,
+        rewrite: path => path.replace(/^\/sbscore/, "/v1/events"),
+        configure: (proxy) => {
+          proxy.on("proxyReq", (proxyReq) => {
+            proxyReq.removeHeader("origin")
+            proxyReq.removeHeader("referer")
+          })
+        },
+      },
       "/bg": {
         target: "https://guru99.co",
         changeOrigin: true,
@@ -77,6 +92,25 @@ export default defineConfig({
         },
       },
       "^/casino/hls\\.min\\.js": { target: "https://tv.sky99.co", changeOrigin: true, secure: true },
+      // LOCAL-DEV match TV (2026-12-09): sky99.co/tv/<gmid> sirf allowed Origin (drpapaya.app)
+      // pe khulta, localhost pe blocked. Dev me MatchTvStream "/mtv/<gmid>" kholta hai -> yahan
+      // se sky99.co/tv/<gmid> (Origin drpapaya.app). Sirf `vite dev`; prod me nginx yahi karta hai.
+      "^/mtv/": {
+        target: "https://sky99.co",
+        changeOrigin: true,
+        secure: true,
+        rewrite: path => path.replace(/^\/mtv\//, "/tv/"),
+        configure: (proxy) => {
+          proxy.on("proxyReq", (proxyReq) => {
+            proxyReq.removeHeader("referer")
+            proxyReq.setHeader("origin", "https://drpapaya.app")
+          })
+          proxy.on("proxyRes", (proxyRes) => {
+            delete proxyRes.headers["content-security-policy"]
+            delete proxyRes.headers["x-frame-options"]
+          })
+        },
+      },
       "^/(hls|webrtc)/": {
         target: "https://tv.sky99.co",
         changeOrigin: true,

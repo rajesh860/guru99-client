@@ -2,6 +2,7 @@ import React from "react"
 import Header from "./Header/Header"
 import Menu from "./Menu/Menu"
 import Footer from "./Footer/Footer"
+import BottomTabBar from "./BottomTabBar/BottomTabBar"
 import { Outlet } from "react-router-dom"
 
 const LayoutOld = () => {
@@ -21,6 +22,7 @@ const LayoutOld = () => {
         </div>
         <Footer />
       </div>
+      <BottomTabBar />
     </>
   )
 }

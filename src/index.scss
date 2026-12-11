@@ -20,19 +20,19 @@
 }
 
 [data-theme="light"] {
-  --color-text: #111827;
-  --color-textSecondary: #6b7280;
-  --color-background: #d9d9d9;
+  --color-text: #161822;
+  --color-textSecondary: #6B7280;
+  --color-background: #F3F5FA;
   --color-surface: #ffffff;
   --color-cardBg: #ffffff;
-  --color-headerBg: #000000;
-  --color-sidebarBg: #5B3FE0;
-  --color-border: #e5e7eb;
+  --color-headerBg: #ffffff;
+  --color-sidebarBg: #ffffff;
+  --color-border: #E8EBF2;
   --color-primary: #5B3FE0;
-  --color-secondary: #3B2A99;
+  --color-secondary: #4631B8;
   --color-accent: #FF7A45;
-  --color-gradient: linear-gradient(135deg, #5B3FE0 0%, #3B2A99 100%);
-  --bg-panel: #f3f4f6;
+  --color-gradient: linear-gradient(135deg, #5B3FE0 0%, #4631B8 100%);
+  --bg-panel: #F3F5FA;
 }
 
 /* Import global theme styles */
@@ -60,6 +60,105 @@ body {
   font-weight: 400;
   line-height: 1.4;
   letter-spacing: 0.00938em;
+}
+
+/* ===== Global animated ambient background (pure project) =====
+   Floating colour orbs + drifting dotted grid — pure CSS, theme-aware.
+   App/page wrappers transparent rakhte hain taaki ye peeche dikhe. */
+body { position: relative; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(42vw 42vw at 12% 6%,  rgba(252, 211, 77, .22),  transparent 60%),
+    radial-gradient(46vw 46vw at 88% 2%,  rgba(255, 138, 69, .18),  transparent 60%),
+    radial-gradient(52vw 52vw at 82% 98%, rgba(110, 231, 183, .18), transparent 62%),
+    radial-gradient(46vw 46vw at 6% 94%,  rgba(147, 197, 253, .18), transparent 62%),
+    var(--color-background);
+  background-repeat: no-repeat;
+  animation: gxAmbient 20s ease-in-out infinite alternate;
+}
+body::after {
+  content: ""; position: fixed; inset: -12%; z-index: -1; pointer-events: none; opacity: .45;
+  background-image: radial-gradient(rgba(130, 130, 150, .12) 1px, transparent 1px);
+  background-size: 22px 22px;
+  animation: gxGridDrift 32s linear infinite;
+}
+@keyframes gxAmbient {
+  0%   { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
+  100% { background-position: 4vw 3vh, -4vw 3vh, -3vw -4vh, 3vw -3vh, 0 0; }
+}
+@keyframes gxGridDrift {
+  0%   { transform: translate(0, 0); }
+  100% { transform: translate(22px, 22px); }
+}
+/* ---- hard geometric assets (dotted box, dashed ring, plus, pegboard) ---- */
+.gx-ambient { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.gx-ambient .sh { position: absolute; opacity: .5; will-change: transform; }
+
+/* dotted-outline rounded box */
+.gx-ambient .box-dot {
+  width: 86px; height: 86px; border-radius: 16px;
+  border: 2.5px dotted rgba(224, 165, 38, .55);
+}
+/* dashed box */
+.gx-ambient .box-dash {
+  width: 64px; height: 64px; border-radius: 12px;
+  border: 2px dashed rgba(91, 63, 224, .35);
+}
+/* dashed ring */
+.gx-ambient .ring {
+  border-radius: 50%; border: 2.5px dashed rgba(255, 138, 69, .45);
+}
+.gx-ambient .ring.r1 { width: 72px; height: 72px; }
+.gx-ambient .ring.r2 { width: 44px; height: 44px; border-style: dotted; border-color: rgba(16, 185, 129, .5); }
+/* plus / cross */
+.gx-ambient .plus {
+  width: 26px; height: 26px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 3px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 3px 100% no-repeat;
+  border-radius: 2px;
+}
+.gx-ambient .plus.p1 { color: rgba(147, 197, 253, .7); }
+.gx-ambient .plus.p2 { color: rgba(224, 165, 38, .6); width: 18px; height: 18px; }
+/* small solid rounded square */
+.gx-ambient .square {
+  width: 20px; height: 20px; border-radius: 6px;
+  background: rgba(252, 211, 77, .4); box-shadow: 0 4px 10px rgba(224, 165, 38, .22);
+}
+/* dot-grid pegboard box */
+.gx-ambient .pegboard {
+  width: 78px; height: 78px; border-radius: 14px;
+  border: 1.5px solid rgba(91, 63, 224, .22);
+  background-image: radial-gradient(rgba(91, 63, 224, .32) 1.6px, transparent 1.6px);
+  background-size: 14px 14px; background-position: 7px 7px;
+}
+
+/* positions + per-shape motion */
+.gx-ambient .b1  { left: 6%;  top: 15%; animation: gxFloatR 16s ease-in-out infinite; }
+.gx-ambient .b2  { right: 8%; top: 40%; animation: gxFloatL 19s ease-in-out infinite; }
+.gx-ambient .r1  { right: 12%; top: 10%; animation: gxFloatR 14s ease-in-out infinite reverse; }
+.gx-ambient .r2  { left: 14%; bottom: 20%; animation: gxFloatL 12s ease-in-out infinite; }
+.gx-ambient .p1  { left: 46%; top: 8%;  animation: gxSpin 9s ease-in-out infinite; }
+.gx-ambient .p2  { right: 30%; bottom: 14%; animation: gxSpin 7s ease-in-out infinite reverse; }
+.gx-ambient .q1  { left: 30%; top: 55%; animation: gxFloatR 11s ease-in-out infinite; }
+.gx-ambient .pg1 { right: 6%; bottom: 10%; animation: gxFloatL 20s ease-in-out infinite reverse; }
+
+@keyframes gxFloatR {
+  0%,100% { transform: translate(0,0) rotate(0deg); }
+  50%     { transform: translate(14px,-18px) rotate(10deg); }
+}
+@keyframes gxFloatL {
+  0%,100% { transform: translate(0,0) rotate(0deg); }
+  50%     { transform: translate(-16px,-14px) rotate(-8deg); }
+}
+@keyframes gxSpin {
+  0%,100% { transform: rotate(0deg) scale(1); opacity: .35; }
+  50%     { transform: rotate(45deg) scale(1.15); opacity: .7; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after, .gx-ambient .sh { animation: none; }
 }
 
 .positronx {

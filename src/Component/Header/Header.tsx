@@ -71,34 +71,9 @@ const Header = () => {
 
   return (
     <>
-      {/* ── Main Header Bar ── */}
+      {/* ── Main Header Bar (modern) ── */}
       <header className="hdr">
-        {/* Logo */}
-        <Link to="/main" className="hdr__logo">
-          <img src={LOGO_SRC} alt="logo" />
-        </Link>
-
-        {/* User info */}
-        <div className="hdr__info">
-          <span className="hdr__user-id">{uId}</span>
-          <div className="hdr__stats">
-            <div className="hdr__stat">
-              <span className="hdr__stat-label">Coins</span>
-              <span className="hdr__stat-value">{balance}</span>
-            </div>
-            <div className="hdr__divider" />
-            <div
-              className="hdr__stat hdr__stat--expo"
-              onClick={() => setShowExposureModal(true)}
-              title="View pending bets"
-            >
-              <span className="hdr__stat-label">Expo</span>
-              <span className="hdr__stat-value hdr__stat-value--expo">{exposure}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Hamburger */}
+        {/* left: menu + logo */}
         <button
           className="hdr__menu-btn"
           onClick={() => setShowSidebar(true)}
@@ -106,6 +81,33 @@ const Header = () => {
         >
           <span /><span /><span />
         </button>
+        <Link to="/main" className="hdr__logo">
+          <img src={LOGO_SRC} alt="logo" />
+        </Link>
+
+        {/* right: coins + expo + profile pills */}
+        <div className="hdr__right">
+          <div className="hdr__coins">
+            <span className="hdr__coin-ic">🪙</span>
+            <span className="hdr__coins-val">{balance}</span>
+          </div>
+
+          <button
+            className="hdr__expo"
+            onClick={() => setShowExposureModal(true)}
+            title="View pending bets"
+          >
+            <span className="hdr__expo-label">Expo</span>
+            <span className="hdr__expo-val">{exposure}</span>
+          </button>
+
+          <Link to="/profile" className="hdr__profile" title={fullName ? `${fullName} (${uId})` : uId}>
+            <span className="hdr__pinfo">
+              <span className="hdr__pname">{fullName || uId}</span>
+              {fullName && uId && <span className="hdr__pid">{uId}</span>}
+            </span>
+          </Link>
+        </div>
       </header>
 
       {/* ── Exposure Modal ── */}

@@ -10,13 +10,14 @@ const OddsButton = ({ value, type, onClick, disabled = false, size }: OddsButton
   return (
     <button
       onClick={onClick}
+      className={`gd-odds ${type}`}
       style={{
-        background: type === "back" ? "rgb(64 135 251)" : "rgb(240 121 143)",
-        border: "none",
-        borderRadius: "4px",
-        color: "white",
-        fontSize: "14px",
-        fontWeight: "bold",
+        background: type === "back" ? "#EFF6FF" : "#FDF2F8",
+        border: type === "back" ? "1px solid #BFDBFE" : "1px solid #FBCFE8",
+        borderRadius: "11px",
+        color: type === "back" ? "#2563EB" : "#DB2777",
+        fontSize: "15px",
+        fontWeight: "800",
         padding: "8px",
         cursor: disabled ? "not-allowed" : "pointer",
         opacity: disabled ? 0.5 : 1,

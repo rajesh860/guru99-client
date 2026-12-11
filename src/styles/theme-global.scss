@@ -395,13 +395,15 @@ hr {
     border-bottom-color: rgba(255,255,255,0.08) !important;
   }
 
-  // Back button bar (BackBtn component) — match gold/black theme
+  // Back button bar (BackBtn component) — home violet theme
   .menu_back .navMain li.active a {
-    background: #0a0a0a !important;
-    color: #EFB32D !important;
-    border-color: #EFB32D !important;
+    background: linear-gradient(118deg, #4C1D95 0%, #6D28D9 60%, #7C3AED 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 12px !important;
+    box-shadow: 0 6px 16px rgba(76, 29, 149, 0.28) !important;
 
-    &:hover { background: #161616 !important; }
+    &:hover { filter: brightness(1.06); }
   }
   // CricketScoreCard — always dark, block global text color from bleeding in
   .cscard, .cscard-upcoming {

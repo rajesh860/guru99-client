@@ -5,7 +5,7 @@ body {
 }
 
 .App {
-  background: var(--color-background);
+  background: transparent;   /* global animated ambient bg peeche dikhe (index.scss) */
   min-height: 100vh;
   transition: background 0.3s ease;
 }

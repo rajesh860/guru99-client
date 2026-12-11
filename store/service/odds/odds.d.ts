@@ -19,6 +19,12 @@ export interface matchedData {
     status: string
     hasTV: boolean
     odds: MatchOdds
+    // Optional: allpanel scoreboard team crests (home/away) — same source as the
+    // match-detail scoreboard. Backend can populate from the allpanel bootstrap
+    // (score.event.detail.homeTeam.logo / awayTeam.logo). Absent → frontend falls
+    // back to the live-score feed key (cricketvectors) and then the team initial.
+    team1Logo?: string
+    team2Logo?: string
   }
 
   export interface MatchOdds {

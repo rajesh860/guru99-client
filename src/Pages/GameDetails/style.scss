@@ -387,12 +387,12 @@ p {
     box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.4);
 
     &.back-bet-content {
-      border: 1px solid #56a1ea;
-      .match-info { background: linear-gradient(rgba(86, 161, 234, 0.38), rgba(86, 161, 234, 0.38)), #1c1f28; }
+      border: 1px solid rgb(64, 135, 251);
+      .match-info { background: linear-gradient(rgba(64, 135, 251, 0.45), rgba(64, 135, 251, 0.45)), #1c1f28; }
     }
     &.lay-bet-content {
-      border: 1px solid #f1a2c3;
-      .match-info { background: linear-gradient(rgba(241, 162, 195, 0.38), rgba(241, 162, 195, 0.38)), #1c1f28; }
+      border: 1px solid rgb(240, 121, 143);
+      .match-info { background: linear-gradient(rgba(240, 121, 143, 0.45), rgba(240, 121, 143, 0.45)), #1c1f28; }
     }
 
     .countdown-timer {
@@ -415,6 +415,7 @@ p {
         font-weight: 700;
         font-size: 12px;
         color: #ffffff !important;
+        animation: betslipPulse 1.3s ease-in-out infinite;
       }
 
       .close-btn {
@@ -455,12 +456,12 @@ p {
       background: #1c1f28;
 
       &.back-bet {
-        background: linear-gradient(rgba(86, 161, 234, 0.38), rgba(86, 161, 234, 0.38)), #1c1f28;
-        border-top: 3px solid #56a1ea;
+        background: linear-gradient(rgba(64, 135, 251, 0.45), rgba(64, 135, 251, 0.45)), #1c1f28;
+        border-top: 3px solid rgb(64, 135, 251);
       }
       &.lay-bet {
-        background: linear-gradient(rgba(241, 162, 195, 0.38), rgba(241, 162, 195, 0.38)), #1c1f28;
-        border-top: 3px solid #f1a2c3;
+        background: linear-gradient(rgba(240, 121, 143, 0.45), rgba(240, 121, 143, 0.45)), #1c1f28;
+        border-top: 3px solid rgb(240, 121, 143);
       }
 
       .selection-header {
@@ -588,6 +589,18 @@ p {
             cursor: pointer;
             transition: 0.15s ease;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            animation: betslipStake 0.4s ease both;
+
+            &:nth-child(1) { animation-delay: 0.02s; }
+            &:nth-child(2) { animation-delay: 0.06s; }
+            &:nth-child(3) { animation-delay: 0.10s; }
+            &:nth-child(4) { animation-delay: 0.14s; }
+            &:nth-child(5) { animation-delay: 0.18s; }
+            &:nth-child(6) { animation-delay: 0.22s; }
+            &:nth-child(7) { animation-delay: 0.26s; }
+            &:nth-child(8) { animation-delay: 0.30s; }
+            &:nth-child(9) { animation-delay: 0.34s; }
+            &:nth-child(10) { animation-delay: 0.38s; }
 
             &:hover { filter: brightness(1.08); transform: translateY(-1px); }
             &:active { transform: translateY(0) scale(0.97); }
@@ -601,6 +614,8 @@ p {
         gap: 8px;
 
         .cancel-btn, .place-btn {
+          position: relative;
+          overflow: hidden;
           border: none;
           border-radius: 9px;
           padding: 11px;
@@ -625,6 +640,18 @@ p {
           &:hover { filter: brightness(1.06); }
           &:active { transform: scale(0.98); }
 
+          /* animated shine sweep (draws attention to Place Bet) */
+          &::after {
+            content: "";
+            position: absolute;
+            top: 0; bottom: 0; left: -60%;
+            width: 40%;
+            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+            transform: skewX(-18deg);
+            animation: betslipShine 2.6s ease-in-out infinite;
+            pointer-events: none;
+          }
+
           &:disabled {
             background: #3a3e49;
             color: #8b90a0;
@@ -633,6 +660,7 @@ p {
             box-shadow: none;
             &:hover { filter: none; }
             &:active { transform: none; }
+            &::after { display: none; }
           }
         }
 
@@ -654,6 +682,18 @@ p {
 @keyframes betslipSpin {
   to { transform: rotate(360deg); }
 }
+@keyframes betslipPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.1); opacity: 0.85; }
+}
+@keyframes betslipStake {
+  from { opacity: 0; transform: translateY(9px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes betslipShine {
+  0%        { left: -60%; }
+  55%, 100% { left: 130%; }
+}
 
 #sessionTable tbody td:first-child {
   background: #000 !important;
@@ -665,23 +705,44 @@ p {
   color: #000 !important;
 }
 
-/* ── Gold ribbon section header (Bookmaker / Session) ── */
+/* ── Section header — home "gx-sh" style: icon tile + gradient text (NOT a filled bar) ── */
 .gd-ribbon {
   position: relative;
-  overflow: hidden;
-  background: #0a0a0a !important;
-  border-left: none !important;
+  overflow: hidden !important;
+  background: linear-gradient(90deg, rgba(124, 58, 237, 0.13), rgba(219, 39, 119, 0.05) 55%, rgba(124, 58, 237, 0.02)) !important;
+  border: none !important;
+  border-bottom: 2.5px solid rgba(249, 115, 22, 0.5) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 7px 0 !important;
+  margin: 0 -5px 0 !important;
+  align-items: center !important;
 
+  /* animated shine sweep */
   &::after {
-    content: '';
+    content: "" !important;
+    display: block !important;
     position: absolute;
-    top: -40%;
-    bottom: -40%;
-    right: -8%;
-    width: 60%;
-    background: linear-gradient(100deg, #a97318 0%, #EFB32D 30%, #f7d488 50%, #EFB32D 70%, #a97318 100%);
+    top: 0; bottom: 0; left: -55%;
+    width: 36%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5), transparent);
     transform: skewX(-18deg);
+    animation: gdShine 4.5s ease-in-out infinite;
+    z-index: 2;
+    pointer-events: none;
+  }
+  /* floating cricket illustration */
+  &::before {
+    content: "🏏" !important;
+    display: block !important;
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 19px;
+    opacity: 0.22;
     z-index: 0;
+    pointer-events: none;
+    animation: gdFloat 3.2s ease-in-out infinite;
   }
 
   .gd-ribbon__left {
@@ -689,38 +750,49 @@ p {
     z-index: 1;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
+    padding: 0 0 0 5px !important;
   }
 
   .gd-ribbon__icon {
-    width: 26px;
-    height: 26px;
-    border-radius: 6px;
-    background: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 13px;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #C4B5FD, #7C3AED) !important;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
     flex-shrink: 0;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+    animation: gdPulse 2.6s ease-in-out infinite;
   }
 
   .gd-ribbon__title {
-    color: #ffffff;
+    display: inline-block;
+    padding: 5px 18px 5px 12px;
     font-size: 15px;
-    font-weight: 800;
-    letter-spacing: 0.3px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
     text-transform: uppercase;
     white-space: nowrap;
+    background: linear-gradient(120deg, #7C3AED, #5B21B6) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 100%, 0 100%);
+    filter: drop-shadow(0 3px 6px rgba(76, 29, 149, 0.32));
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
   }
 
   .gd-ribbon__info {
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.25);
-    color: #ffffff;
+    background: rgba(124, 58, 237, 0.15) !important;
+    color: #7C3AED !important;
     font-size: 9px;
-    font-weight: 700;
+    font-weight: 800;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -731,11 +803,76 @@ p {
   .gd-ribbon__meta {
     position: relative;
     z-index: 1;
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
     white-space: nowrap;
-    text-transform: uppercase;
+    text-shadow: none !important;
+    padding: 0 5px 0 0 !important;
+
+    span {
+      color: #9333EA !important;
+      background: rgba(124, 58, 237, 0.10);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      padding: 4px 9px;
+      border-radius: 20px;
+    }
   }
+}
+
+/* per-section hard title colors */
+.gd-ribbon--bm   { border-bottom-color: rgba(249, 115, 22, 0.6) !important; background: linear-gradient(90deg, rgba(249, 115, 22, 0.14), rgba(249, 115, 22, 0.03) 60%, transparent) !important; }
+.gd-ribbon--bm   .gd-ribbon__icon  { background: linear-gradient(135deg, #FDE047, #F97316) !important; }
+.gd-ribbon--bm   .gd-ribbon__title { background: linear-gradient(120deg, #F97316, #C2410C) !important; filter: drop-shadow(0 3px 6px rgba(234, 88, 12, 0.34)); }
+.gd-ribbon--bm   .gd-ribbon__meta span { color: #EA580C !important; background: rgba(249, 115, 22, 0.12); }
+.gd-ribbon--bm   .gd-ribbon__info { background: rgba(249, 115, 22, 0.15) !important; color: #EA580C !important; }
+.gd-ribbon--toss { border-bottom-color: rgba(217, 119, 6, 0.6) !important; background: linear-gradient(90deg, rgba(217, 119, 6, 0.14), rgba(217, 119, 6, 0.03) 60%, transparent) !important; }
+.gd-ribbon--toss .gd-ribbon__icon  { background: linear-gradient(135deg, #FCD34D, #D97706) !important; }
+.gd-ribbon--toss .gd-ribbon__title { background: linear-gradient(120deg, #F59E0B, #B45309) !important; filter: drop-shadow(0 3px 6px rgba(180, 83, 9, 0.34)); }
+.gd-ribbon--toss .gd-ribbon__meta span { color: #B45309 !important; background: rgba(217, 119, 6, 0.12); }
+
+/* section-header animations */
+@keyframes gdShine { 0% { left: -55%; } 55%, 100% { left: 125%; } }
+@keyframes gdFloat { 0%, 100% { transform: translate(-50%, -50%) rotate(0); } 50% { transform: translate(-50%, -60%) rotate(-7deg); } }
+@keyframes gdPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+/* ── Home white theme, scoped to the match-detail page ── */
+.game-details-page {
+  background: #F4F4F8;
+  --color-surface: transparent;
+  --color-cardBg: #ffffff;
+  --bg-panel: #F4F2FC;
+  --color-text: #1f2430;
+
+  /* each market block → home dotted-texture rounded card */
+  > div > div:has(> .gd-ribbon) {
+    background:
+      radial-gradient(rgba(124, 58, 237, 0.10) 1px, transparent 1.4px),
+      linear-gradient(135deg, rgba(124, 58, 237, 0.06), #ffffff 52%) !important;
+    background-size: 15px 15px, auto !important;
+    border: 1px solid rgba(124, 58, 237, 0.16) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 6px 18px rgba(20, 25, 40, 0.07) !important;
+    padding: 0 5px 8px !important;
+    margin: 0 5px 14px !important;
+    overflow: hidden;
+  }
+
+  /* orange dotted divider after each market row (bg removed from rows) */
+  > div > div:has(> .gd-ribbon) > div:not(.gd-ribbon):not(:last-child) {
+    border-bottom: 1.5px dotted rgba(249, 115, 22, 0.55) !important;
+    padding-top: 2px !important;
+    padding-bottom: 3px !important;
+    align-items: center !important;
+  }
+
+  /* soft tinted odds pills (home gx-od) */
+  .gd-odds {
+    box-shadow: 0 2px 6px rgba(23, 12, 54, 0.07) !important;
+    transition: transform 0.12s ease, filter 0.12s ease;
+  }
+  .gd-odds:not(:disabled):hover { filter: brightness(0.98); }
+  .gd-odds:not(:disabled):active { transform: scale(0.95); }
 }

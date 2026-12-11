@@ -9,7 +9,9 @@ import { isDemoUser, DemoTvBlocked } from "../../utils/demo"
 // deta (load bomb). Ab seedha iframe https://sky99.co/tv/<matchId> — sky99 client
 // ka TV player jo hls-start -> DIRECT GLIVE -> ping sab khud (ek shared capture)
 // handle karta. Match se pehle countdown (start time sky99 score API / guru list se).
-const MATCH_TV_URL = "https://sky99.co/tv"
+// LOCAL-DEV: sky99.co/tv only opens for an allowed Origin (drpapaya.app), 403s on
+// localhost -> dev uses the vite proxy (/mtv, vite.config.ts) which spoofs it.
+const MATCH_TV_URL = import.meta.env.DEV ? "/mtv" : "https://sky99.co/tv"
 const SKY99_API = "https://api.sky99.co/api"
 const PRESTART_MS = 5 * 60 * 1000 // start se 5 min pehle TV (server bhi 5 min pehle pre-warm)
 // 2026-10-31: tournament winner market (jaise "WBBL") ka koi live video nahi hota —

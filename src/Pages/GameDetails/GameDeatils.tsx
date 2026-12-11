@@ -495,27 +495,27 @@ const amountInputRef = useRef<HTMLInputElement>(null)
       {/* Match Header */}
       <div style={{
         background: themeName === "light"
-          ? "#0a0a0a"
+          ? "#ffffff"
           : "linear-gradient(90deg, #0a1628 0%, #0d2b5e 100%)",
         padding: "10px 12px",
-        color: "#ffffff",
+        color: themeName === "light" ? "#1f2430" : "#ffffff",
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
-        borderBottom: themeName === "light" ? "2px solid #EFB32D" : "2px solid #4087fb",
-        boxShadow: "0 2px 8px rgba(0,0,0,0.3)"
+        borderBottom: themeName === "light" ? "2px solid #F97316" : "2px solid #4087fb",
+        boxShadow: themeName === "light" ? "0 2px 8px rgba(23,12,54,0.08)" : "0 2px 8px rgba(76,29,149,0.25)"
       }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
           {/* <span style={{ fontSize: "8px", fontWeight: "600", color: "rgba(255,255,255,0.55)", letterSpacing: "1.2px", textTransform: "uppercase" }}>LIVE MATCH</span> */}
-          <span style={{ fontSize: "14px", fontWeight: "700", color: "#fff", letterSpacing: "0.2px" }}>{oddsData?.ename || ""}</span>
+          <span style={{ fontSize: "14px", fontWeight: "700", color: themeName === "light" ? "#1f2430" : "#fff", letterSpacing: "0.2px" }}>{oddsData?.ename || ""}</span>
         </div>
         <div style={{ display: "flex", gap: "8px" }}>
           <button
             onClick={() => setShowTV(!showTV)}
             style={{
-              background: showTV ? (themeName === "light" ? "rgba(239,179,45,0.25)" : "rgba(64,135,251,0.35)") : "rgba(255,255,255,0.08)",
-              border: `1px solid ${showTV ? (themeName === "light" ? "#EFB32D" : "#4087fb") : "rgba(255,255,255,0.25)"}`,
-              color: "#ffffff",
+              background: showTV ? (themeName === "light" ? "rgba(147,51,234,0.14)" : "rgba(64,135,251,0.35)") : (themeName === "light" ? "rgba(0,0,0,0.04)" : "rgba(255,255,255,0.08)"),
+              border: `1px solid ${showTV ? (themeName === "light" ? "#9333EA" : "#4087fb") : (themeName === "light" ? "rgba(0,0,0,0.14)" : "rgba(255,255,255,0.25)")}`,
+              color: themeName === "light" ? "#1f2430" : "#ffffff",
               padding: "5px 10px",
               borderRadius: "6px",
               cursor: "pointer",
@@ -529,9 +529,9 @@ const amountInputRef = useRef<HTMLInputElement>(null)
               setScorecardState(scorecardState === 'hidden' ? 'compact' : 'hidden')
             }}
             style={{
-              background: scorecardState !== 'hidden' ? (themeName === "light" ? "rgba(239,179,45,0.25)" : "rgba(64,135,251,0.35)") : "rgba(255,255,255,0.08)",
-              border: `1px solid ${scorecardState !== 'hidden' ? (themeName === "light" ? "#EFB32D" : "#4087fb") : "rgba(255,255,255,0.25)"}`,
-              color: "#ffffff",
+              background: scorecardState !== 'hidden' ? (themeName === "light" ? "rgba(147,51,234,0.14)" : "rgba(64,135,251,0.35)") : (themeName === "light" ? "rgba(0,0,0,0.04)" : "rgba(255,255,255,0.08)"),
+              border: `1px solid ${scorecardState !== 'hidden' ? (themeName === "light" ? "#9333EA" : "#4087fb") : (themeName === "light" ? "rgba(0,0,0,0.14)" : "rgba(255,255,255,0.25)")}`,
+              color: themeName === "light" ? "#1f2430" : "#ffffff",
               padding: "5px 10px",
               borderRadius: "6px",
               cursor: "pointer",
@@ -588,7 +588,7 @@ const amountInputRef = useRef<HTMLInputElement>(null)
         <AllpanelScoreboard
           gmid={gmid || id}
           theme="dark"
-          accent={themeName === "light" ? "#EFB32D" : "#4087fb"}
+          accent={themeName === "light" ? "#9333EA" : "#4087fb"}
           fallback={<CricketScoreCard scoreData={finalScoreData} />}
           onUnavailableChange={setScoreFallback}
         />
@@ -605,7 +605,7 @@ const amountInputRef = useRef<HTMLInputElement>(null)
           marginBottom: "12px"
         }}>
           {/* Header */}
-          <div className="gd-ribbon" style={{
+          <div className="gd-ribbon gd-ribbon--bm" style={{
             display: "grid",
             gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)",
             marginBottom: "4px",
@@ -633,10 +633,10 @@ const amountInputRef = useRef<HTMLInputElement>(null)
             gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)",
             marginBottom: "4px",
             gap: "8px",
-            background: themeName === "light" ? "rgb(238 238 238)" : "var(--bg-panel)",
+            background: themeName === "light" ? "transparent" : "var(--bg-panel)",
             alignItems: "center",
           }}>
-            <span style={{ color: "var(--color-text)", fontSize: "14px", fontWeight: "bold", paddingLeft: "12px" }}>Market</span>
+            <span style={{ color: "var(--color-text)", fontSize: "14px", fontWeight: "bold", paddingLeft: "0" }}>Market</span>
             <div style={{ display: "flex", gap: "4px" }}>
               <div style={{
                 color: "white",
@@ -685,12 +685,12 @@ const amountInputRef = useRef<HTMLInputElement>(null)
                 marginBottom: "4px"
               }}>
                 <div style={{
-                  background: themeName === "light" ? "rgb(238 238 238)" : "var(--bg-panel)",
+                  background: themeName === "light" ? "transparent" : "var(--bg-panel)",
                   color: "var(--color-text)",
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "center",
-                  padding: "6px 12px",
+                  padding: "6px 12px 6px 0",
                   borderRadius: "4px",
                   minWidth: 0,
                   overflow: "hidden"
@@ -708,7 +708,7 @@ const amountInputRef = useRef<HTMLInputElement>(null)
                   {isSusp && (
                     <div style={{
                       position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
-                      backgroundColor: "rgba(22,33,62,0.9)", color: "red",
+                      backgroundColor: "rgba(254,215,215,0.94)", backdropFilter: "blur(3px)", WebkitBackdropFilter: "blur(3px)", color: "red",
                       display: "flex", alignItems: "center", justifyContent: "center",
                       fontSize: "14px", fontWeight: "bold", zIndex: 10, borderRadius: "4px"
                     }}>
@@ -747,7 +747,7 @@ const amountInputRef = useRef<HTMLInputElement>(null)
         {oddsData?.toss?.runners?.length > 0 && (
           <div style={{ background: "var(--color-cardBg)", borderRadius: "8px", padding: "2px", marginBottom: "12px" }}>
             {/* Header */}
-            <div className="gd-ribbon" style={{
+            <div className="gd-ribbon gd-ribbon--toss" style={{
               display: "grid",
               gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)",
               marginBottom: "4px",
@@ -784,10 +784,10 @@ const amountInputRef = useRef<HTMLInputElement>(null)
               gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)",
               marginBottom: "4px",
               gap: "8px",
-              background: themeName === "light" ? "rgb(238 238 238)" : "var(--bg-panel)",
+              background: themeName === "light" ? "transparent" : "var(--bg-panel)",
               alignItems: "center",
             }}>
-              <span style={{ color: "var(--color-text)", fontSize: "14px", fontWeight: "bold", paddingLeft: "12px" }}>Market</span>
+              <span style={{ color: "var(--color-text)", fontSize: "14px", fontWeight: "bold", paddingLeft: "0" }}>Market</span>
               <div style={{ display: "flex", gap: "4px" }}>
                 <div style={{ background: "rgb(64 135 251)", width: "70px", color: "white", padding: "8px", fontSize: "14px", fontWeight: "bold", textAlign: "center", borderRadius: "4px" }}>
                   BACK
@@ -810,7 +810,7 @@ const amountInputRef = useRef<HTMLInputElement>(null)
 
               return (
                 <div key={fancyId} style={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)", gap: "8px", marginBottom: "4px" }}>
-                  <div style={{ background: themeName === "light" ? "rgb(238 238 238)" : "var(--bg-panel)", color: "var(--color-text)", padding: "8px 12px", borderRadius: "4px", display: "flex", alignItems: "center", justifyContent: "space-between", minWidth: 0, overflow: "hidden" }}>
+                  <div style={{ background: themeName === "light" ? "transparent" : "var(--bg-panel)", color: "var(--color-text)", padding: "8px 12px 8px 0", borderRadius: "4px", display: "flex", alignItems: "center", justifyContent: "space-between", minWidth: 0, overflow: "hidden" }}>
                     <span style={{ fontWeight: "bold", fontSize: "13px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{name}</span>
                     {tossPL && (
                       <span style={{ fontSize: "12px", fontWeight: "bold", color: tossPL.pl >= 0 ? "#4CAF50" : "#f44336", flexShrink: 0, marginLeft: "6px" }}>
@@ -822,7 +822,7 @@ const amountInputRef = useRef<HTMLInputElement>(null)
                     {isSuspended && (
                       <div style={{
                         position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
-                        backgroundColor: "rgba(22, 33, 62, 0.9)", color: "red",
+                        backgroundColor: "rgba(254,215,215,0.94)", backdropFilter: "blur(3px)", WebkitBackdropFilter: "blur(3px)", color: "red",
                         display: "flex", alignItems: "center", justifyContent: "center",
                         fontSize: "14px", fontWeight: "bold", zIndex: 10, borderRadius: "4px"
                       }}>SUSPENDED</div>

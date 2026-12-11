@@ -179,8 +179,29 @@
 }
 
 [data-theme="light"] {
+  .my-bets-table {
+    background: #ffffff !important;
+    border: 1px solid #ececf3 !important;
+    box-shadow: 0 6px 18px rgba(23, 12, 54, 0.07);
+    border-radius: 14px;
+  }
   .my-bets-header {
-    background: #000000 !important;
+    background: linear-gradient(100deg, #241544 0%, #4C1D95 46%, #7C3AED 100%) !important;
     color: #ffffff !important;
+    border-bottom: none !important;
+  }
+  .my-bets-table .bets-table-wrapper table thead tr {
+    background: #f5f3fb !important;
+  }
+  .my-bets-table .bets-table-wrapper table thead th {
+    color: #6b7280 !important;
+    border-bottom-color: #ececf3 !important;
+  }
+  .my-bets-table .bets-table-wrapper table tbody tr {
+    border-bottom-color: #f0f0f5 !important;
+  }
+  .my-bets-loading,
+  .my-bets-empty {
+    color: #94a3b8 !important;
   }
 }
