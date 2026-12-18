@@ -113,6 +113,7 @@ export default defineConfig({
   },
   build: {
     outDir: "build",
-    sourcemap: true,
+    // 2026-12-11: maps publicly served = full source (comments, internal hosts) leaked. Off.
+    sourcemap: false,
   }
 })

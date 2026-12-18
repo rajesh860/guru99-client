@@ -4,6 +4,7 @@ import type {
 } from "@reduxjs/toolkit/query/react"
 import { createApi } from "@reduxjs/toolkit/query/react"
 import { dynamicBaseQuery } from "../dynamicBaseQuery"
+import { isPushActive } from "../../../src/utils/pushState"
 import type {
   ActiveUserReq,
   ActiveUserRes,
@@ -59,7 +60,7 @@ import type {
 export const userList = createApi({
   reducerPath: "userList",
   // 2026-10-31 load fix: bet lagne pe P&L/bets/balance turant refresh (invalidate), baaki time slow poll
-  tagTypes: ["MatchBets", "Wallet"],
+  tagTypes: ["MatchBets", "Wallet", "CasinoBets", "CasinoRoundPL", "CasinoCompleted"],
   baseQuery: dynamicBaseQuery as BaseQueryFn<
     string | { url: string; method: string; body?: any },
     unknown,
@@ -176,7 +177,8 @@ export const userList = createApi({
         url: "/wallet/user-info",
         method: "GET",
       }),
-      providesTags: ["Wallet"],
+      // push live → wallet comes over /ws/events, so bet/settle invalidations must not refetch it
+      providesTags: () => (isPushActive() ? [] : ["Wallet"]),
     }),
     healthCheck: build.mutation<healthRes, void>({
       query: () => ({
@@ -277,6 +279,7 @@ export const userList = createApi({
         url: `/casino/my-bets?game=${game}`,
         method: "GET",
       }),
+      providesTags: (_r, _e, { game }) => [{ type: "CasinoBets", id: game }], // socket CASINO_BETS_CHANGED
     }),
     getCasinoLedger: build.query<any, { game: string; date: string }>({
       query: ({ game, date }) => ({
@@ -317,12 +320,14 @@ export const userList = createApi({
         if (toDate) params.set("toDate", toDate)
         return { url: `/casino/completed-bets?${params.toString()}`, method: "GET" }
       },
+      providesTags: (_r, _e, { game }) => [{ type: "CasinoCompleted", id: game }], // socket CASINO_BETS_CHANGED (settle) → refetch if Completed tab open
     }),
     getCasinoRoundPl: build.query<any, { game: string; roundId: string }>({
       query: ({ game, roundId }) => ({
         url: `/casino/round-pl?game=${game}&roundId=${roundId}`,
         method: "GET",
       }),
+      providesTags: (_r, _e, { game }) => [{ type: "CasinoRoundPL", id: game }], // socket CASINO_ROUND_PL_CHANGED
     }),
 
     getAccStatement: build.mutation<any, { page?: number; limit?: number }>({

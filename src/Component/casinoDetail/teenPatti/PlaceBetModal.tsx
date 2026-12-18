@@ -3,6 +3,7 @@ import "./PlaceBetModal.scss"
 import { usePlaceCasinoBetMutation } from "../../../../store/service/teenPattiApi"
 import { useGetCasinoMyBetsQuery } from "../../../../store/service/userServices/userServices"
 import snackbarUtil from "../../../utils/Snackbar"
+import { useCasinoPushActive, pushAwareInterval, useCasinoSnapWait } from "../../../utils/eventsSocket"
 
 interface Props {
   isOpen: boolean
@@ -45,9 +46,11 @@ const PlaceBetModal = ({ isOpen, onClose, selectedPlayer, matchId, game = "teen2
   useEffect(() => { onCloseRef.current = onClose }, [onClose])
 
   const [trigger, { data: betPlaceResponse, isLoading, error: betError }] = usePlaceCasinoBetMutation()
+  const casinoPush = useCasinoPushActive() // socket CASINO_* → no polling
+  const casinoWait = useCasinoSnapWait(game) // page-load data comes over the socket
   const { refetch: refetchMyBets } = useGetCasinoMyBetsQuery(
     { game },
-    { pollingInterval: 3000 }
+    { skip: casinoWait, pollingInterval: pushAwareInterval(casinoPush, 3000) }
   )
 
   // Get user IP
@@ -96,7 +99,7 @@ const PlaceBetModal = ({ isOpen, onClose, selectedPlayer, matchId, game = "teen2
     if (!betPlaceResponse) return
     if (betPlaceResponse?.success === true || betPlaceResponse?.status === true) {
       snackbarUtil.success(betPlaceResponse?.message || "Bet placed!")
-      refetchMyBets()
+      if (!casinoPush) refetchMyBets() // push live → socket CASINO_BETS_CHANGED refreshes it
       onClose()
     } else {
       snackbarUtil.error(betPlaceResponse?.message || "Failed to place bet")

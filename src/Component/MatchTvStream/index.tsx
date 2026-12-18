@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react"
 import { isDemoUser, DemoTvBlocked } from "../../utils/demo"
+import { apiBase } from "../../utils/apiBase"
 
 // Match live TV — sky99 ke match-TV pipeline se.
 // 2026-11-27: pehle yahan apna /hls-start (provider=allpanel, CONVERT) +
@@ -73,7 +74,7 @@ function MatchTvStreamInner({ gmid, eventName }: MatchTvStreamProps) {
         /* guru list try karo */
       }
       try {
-        const base = (import.meta as any).env?.VITE_API_BASE_URL || ""
+        const base = apiBase() || ""
         const r = await fetch(`${base}/client/matches`)
         const d = (await r.json())?.data || {}
         const all = [...(d.live || []), ...(d.upcoming || [])]

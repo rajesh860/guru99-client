@@ -1,6 +1,7 @@
 import {fetchBaseQuery, type FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import {type BaseQueryFn, type FetchArgs,type FetchBaseQueryMeta } from "@reduxjs/toolkit/query/react";
 import snackbarUtil from "../../src/utils/Snackbar";
+import { withRelayFallback } from "../../src/utils/apiBase";
 
 interface ErrorResponse {
   message: string;
@@ -15,8 +16,8 @@ export const dynamicBaseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBas
   api,
   extraOptions
 ) => {
-  const rawBaseQuery = fetchBaseQuery({
-    baseUrl: import.meta.env.VITE_API_BASE_URL,
+  const rawBaseQuery = (baseUrl: string) => fetchBaseQuery({
+    baseUrl,
     prepareHeaders: (headers) => {
       const token = localStorage.getItem("client-token");
       if (token) {
@@ -33,25 +34,27 @@ export const dynamicBaseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBas
     },
   });
 
-  const result = await rawBaseQuery(args, api, extraOptions as FetchBaseQueryMeta);
+  const result = await withRelayFallback(args, baseUrl =>
+    rawBaseQuery(baseUrl)(args, api, extraOptions as FetchBaseQueryMeta)
+  );
   if (result?.error) {
     const status = result.error.status;
     
     // Handle 401 Unauthorized - Auto logout and redirect
-    if (status === 401) {
-      console.log("401 Unauthorized - Logging out user from dynamicBaseQuery")
-      localStorage.removeItem("client-token")
-      localStorage.removeItem("user")
-      localStorage.removeItem("userToken")
-      localStorage.clear()
-      window.location.href = "/login"
-      return {
-        error: {
-          status: 401,
-          data: { message: "Session expired. Please login again." }
-        }
-      }
-    }
+    // if (status === 401) {
+    //   console.log("401 Unauthorized - Logging out user from dynamicBaseQuery")
+    //   localStorage.removeItem("client-token")
+    //   localStorage.removeItem("user")
+    //   localStorage.removeItem("userToken")
+    //   localStorage.clear()
+    //   window.location.href = "/login"
+    //   return {
+    //     error: {
+    //       status: 401,
+    //       data: { message: "Session expired. Please login again." }
+    //     }
+    //   }
+    // }
     
     // Handle 400 Bad Request
     if (status === 400) {

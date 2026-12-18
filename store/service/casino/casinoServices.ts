@@ -4,6 +4,7 @@ import type {
   FetchArgs,
 } from "@reduxjs/toolkit/query/react"
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react"
+import { withRelayFallback } from "../../../src/utils/apiBase"
 
 const baseQueryWithDynamicUrl: BaseQueryFn<
   string | FetchArgs,
@@ -16,9 +17,9 @@ const baseQueryWithDynamicUrl: BaseQueryFn<
     rawUrl.includes("/casino/bet-place") ||
     rawUrl.includes("/casino/stream")
 
-  const selectedBaseQuery = fetchBaseQuery({
+  const selectedBaseQuery = (mainApiBase: string) => fetchBaseQuery({
     baseUrl: useMainApi
-      ? import.meta.env.VITE_API_BASE_URL
+      ? mainApiBase
       : import.meta.env.VITE_ODDS_API,
     prepareHeaders: headers => {
       const token = localStorage.getItem("client-token")
@@ -32,7 +33,10 @@ const baseQueryWithDynamicUrl: BaseQueryFn<
     },
   })
 
-  const result = await selectedBaseQuery(args, api, extraOptions)
+  // main-API calls may go via the relay; odds-API calls never do
+  const result = useMainApi
+    ? await withRelayFallback(args, base => selectedBaseQuery(base)(args, api, extraOptions))
+    : await selectedBaseQuery("")(args, api, extraOptions)
 
   // Handle 401 Unauthorized responses
   // if (result.error && result.error.status === 401) {

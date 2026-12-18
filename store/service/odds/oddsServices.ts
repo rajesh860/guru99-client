@@ -7,14 +7,15 @@ import type {
     fetchBaseQuery
   } from "@reduxjs/toolkit/query/react";
 import type { InplayRes, IpRes, matchedData, oddsResponse } from "./odds";
+import { withRelayFallback } from "../../../src/utils/apiBase";
 
 const baseQueryWithAuth: BaseQueryFn<
   string | FetchArgs,
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
-  const baseQuery = fetchBaseQuery({
-    baseUrl: import.meta.env.VITE_API_BASE_URL,
+  const baseQuery = (baseUrl: string) => fetchBaseQuery({
+    baseUrl,
     prepareHeaders: (headers) => {
       const token = localStorage.getItem("client-token");
       if (token) {
@@ -27,7 +28,7 @@ const baseQueryWithAuth: BaseQueryFn<
     },
   });
 
-  const result = await baseQuery(args, api, extraOptions);
+  const result = await withRelayFallback(args, baseUrl => baseQuery(baseUrl)(args, api, extraOptions));
 
   // Handle 401 Unauthorized responses
   // if (result.error && result.error.status === 401) {

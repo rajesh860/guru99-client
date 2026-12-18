@@ -32,8 +32,10 @@ import OddsButton from "./OddsButton"
 import CricketScoreCard from "../../Component/CricketScoreCard"
 import AllpanelScoreboard from "../../Component/AllpanelScoreboard"
 import MatchTvStream from "../../Component/MatchTvStream"
-import { useGetLiveCricketScoreQuery, useGetBallFeedsQuery, useGetBet99ScoreQuery } from "../../../store/service/cricketScore/cricketScoreService"
+import { useGetBet99ScoreQuery } from "../../../store/service/cricketScore/cricketScoreService"
 import { useTheme } from "../../context/ThemeContext"
+import { wsBase, watchRelaySocket } from "../../utils/apiBase"
+import { usePushActive, pushAwareInterval } from "../../utils/eventsSocket"
 
 const GameDeatils = () => {
   const { themeName } = useTheme()
@@ -52,18 +54,19 @@ const GameDeatils = () => {
   const [scorecardState, setScorecardState] = useState<'hidden' | 'compact' | 'expanded'>('compact') // Default compact (open)
   const [showTV, setShowTV] = useState(false) // Default closed
   
-  // Team P&L API call
+  // Team P&L API call — push (/ws/events TEAM_PL_CHANGED) chale to polling 2 min safety-net
+  const pushActive = usePushActive()
   const { data: teamPLData } = useGetTeamPLQuery(
     { beventId: id || "" },
     // 2026-10-31 load fix: 2s -> 30s; bet lagte hi invalidate se turant refresh
-    { skip: !id, pollingInterval: 30000, skipPollingIfUnfocused: true, refetchOnFocus: true }
+    { skip: !id, pollingInterval: pushAwareInterval(pushActive, 30000), skipPollingIfUnfocused: true, refetchOnFocus: true }
   )
 
   // Session (fancy) P/L for this match — shown next to the "Session" ribbon title
   const clientUserId = localStorage.getItem("userId") || ""
   const { data: fancyPnlData } = useGetFancyPnlByMatchQuery(
     { userId: clientUserId, gmid: gmid || "" },
-    { skip: !clientUserId || !gmid, pollingInterval: 30000, skipPollingIfUnfocused: true, refetchOnFocus: true }
+    { skip: !clientUserId || !gmid, pollingInterval: pushAwareInterval(pushActive, 30000), skipPollingIfUnfocused: true, refetchOnFocus: true }
   )
   // Match ledger (GET /my-ledger/:beventId) → summary.fancyPL = net session P/L (after commission)
   const { data: matchLedgerData } = useGetLedgerByBeventIdQuery(
@@ -95,11 +98,9 @@ const GameDeatils = () => {
   const [scoreFallback, setScoreFallback] = useState(false)
   const needOldScore = scoreFallback && scorecardState !== "hidden"
 
-  const { data: liveScoreResponse } = useGetLiveCricketScoreQuery(id || "", {
-    skip: !id || !needOldScore,
-    pollingInterval: 8000,
-    skipPollingIfUnfocused: true,
-  })
+  // 2026-12-11: /api/cricket-scores/live (nginx 204, never had data) + crickapi getBallFeeds hataye —
+  // dono bekaar requests the. Score AllpanelScoreboard iframe se aata hai.
+  const liveScoreResponse: any = null
 
   // Extract matchKey from live score response (from v1 mfkey or direct matchKey field)
   const _scoreBase: any = liveScoreResponse?.data ?? liveScoreResponse
@@ -110,11 +111,7 @@ const GameDeatils = () => {
     id ||
     ''
 
-  // Ball-by-ball feeds from external cricket API
-  const { data: ballFeedsData } = useGetBallFeedsQuery(
-    { matchKey: _matchKey },
-    { skip: !_matchKey || !needOldScore, pollingInterval: 8000, skipPollingIfUnfocused: true }
-  )
+  const ballFeedsData: any[] | undefined = undefined
 
   // bet99-score (sky99) — independent "who's batting" cross-check, keyed by gmid
   const { data: bet99ScoreData } = useGetBet99ScoreQuery(gmid || "", {
@@ -252,9 +249,10 @@ const amountInputRef = useRef<HTMLInputElement>(null)
       if (!isComponentMounted.current || !id) return
 
       const token = localStorage.getItem("client-token") || ""
-      const wsUrl = `${import.meta.env.VITE_WS_BASE_URL}/ws/odds?beventId=${id}&token=${token}`
+      const wsUrl = `${wsBase()}/ws/odds?beventId=${id}&token=${token}`
       
       const ws = new WebSocket(wsUrl)
+      watchRelaySocket(ws)
       
       if (isComponentMounted.current) {
         socketRef.current = ws

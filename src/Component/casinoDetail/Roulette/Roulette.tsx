@@ -13,6 +13,7 @@ import {
   useGetMyRoundBetsQuery,
 } from "../../../../store/service/roulette/rouletteServices"
 import "./Roulette.scss"
+import { wsBase } from "../../../utils/apiBase"
 
 // ── European wheel constants ─────────────────────────────────────────────────
 const WHEEL_ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26]
@@ -328,7 +329,7 @@ const RouletteGame = () => {
   // ── WebSocket ────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!mongoId) return
-    const base = (import.meta.env.VITE_WS_BASE_URL ?? "wss://guru99.co")
+    const base = (wsBase() || "wss://guru99.co")
       .replace(/^http/, "ws")
     const url = `${base}/api/roulette/ws?userId=${mongoId}&token=${tokenRef.current}`
 

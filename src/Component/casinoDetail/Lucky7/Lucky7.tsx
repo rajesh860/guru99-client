@@ -11,6 +11,8 @@ import "./Lucky7.scss"
 import CasinoVideo from "../CasinoVideo"
 import CasinoRoundPL from "../CasinoRoundPL"
 import { normGameData } from "../gstatus"
+import { wsBase, watchRelaySocket } from "../../../utils/apiBase"
+import { useCasinoPushActive, pushAwareInterval, useCasinoSnapWait } from "../../../utils/eventsSocket"
 
 
 const Lucky7: React.FC = () => {
@@ -28,7 +30,8 @@ const Lucky7: React.FC = () => {
   const wsRef = useRef<WebSocket | null>(null)
 
   useEffect(() => {
-    const ws = new WebSocket(`${import.meta.env.VITE_WS_BASE_URL}/ws/casino`)
+    const ws = new WebSocket(`${wsBase()}/ws/casino`)
+    watchRelaySocket(ws)
     wsRef.current = ws
 
     ws.onopen = () => {
@@ -54,13 +57,15 @@ const Lucky7: React.FC = () => {
     }
   }, [])
 
+  const casinoPush = useCasinoPushActive() // socket CASINO_* → no polling
+  const casinoWait = useCasinoSnapWait("lucky7eu") // page-load data comes over the socket
   const { data: myBetsResponse } = useGetCasinoMyBetsQuery(
     { game: "lucky7eu" },
-    { pollingInterval: 2000 }
+    { skip: casinoWait, pollingInterval: pushAwareInterval(casinoPush, 2000) }
   )
   const { data: completedBetsRes } = useGetCasinoCompletedBetsQuery(
     { game: "lucky7eu" },
-    { skip: betsTab !== "completed", pollingInterval: 5000 }
+    { skip: betsTab !== "completed", pollingInterval: pushAwareInterval(casinoPush, 5000) }
   )
 
   const openBets: any[] = myBetsResponse?.data ?? []

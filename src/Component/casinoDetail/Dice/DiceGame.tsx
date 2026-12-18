@@ -7,6 +7,7 @@ import snackbarUtil from "../../../utils/Snackbar"
 import { useGetDiceCurrentRoundQuery, useGetDiceResultsQuery, usePlaceDiceBetMutation, useGetDiceRoundSummaryQuery, useGetDicePendingBetsQuery, useGetDiceCompletedBetsQuery } from "../../../../store/service/dice/diceServices"
 import { useGetUserBalanceQuery } from "../../../../store/service/userServices/userServices"
 import "./DiceGame.scss"
+import { apiBase } from "../../../utils/apiBase"
 
 type Phase = "betting" | "rolling" | "result"
 
@@ -295,10 +296,10 @@ const DiceGame = () => {
   // ── WebSocket — dice game ─────────────────────────────────────
   // URL: VITE_API_BASE_URL (http → ws) + /dice/ws
   useEffect(() => {
-    const apiBase = import.meta.env.VITE_API_BASE_URL || ""
+    const apiBaseUrl = apiBase() || ""
     const params  = new URLSearchParams()
     if (wsUserId) params.set("userId", wsUserId)
-    const wsUrl = `${apiBase.replace(/^http(s?):/, "ws$1:")}/dice/ws?${params.toString()}`
+    const wsUrl = `${apiBaseUrl.replace(/^http(s?):/, "ws$1:")}/dice/ws?${params.toString()}`
 
     let mounted = true
 

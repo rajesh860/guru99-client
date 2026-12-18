@@ -10,6 +10,7 @@ import {
 } from "../../../store/service/userServices/userServices"
 import "../../Component/casinoDetail/Dice/DiceGame.scss"
 import "./AviatorGame.scss"
+import { apiBase, wsBase } from "../../utils/apiBase"
 
 type Phase = "waiting" | "flying" | "crashed"
 const RESULT_MS = 3000
@@ -186,9 +187,9 @@ const AviatorGame = () => {
 
   useEffect(() => {
     mountedRef.current = true
-    const wsBase = import.meta.env.VITE_WS_BASE_URL || import.meta.env.VITE_API_BASE_URL?.replace(/^http(s?):/, "ws$1:") || ""
+    const wsBaseUrl = wsBase() || apiBase().replace(/^http(s?):/, "ws$1:") || ""
     const token  = localStorage.getItem("client-token") || ""
-    const wsUrl  = `${wsBase}/api/aviator/ws?token=${token}`
+    const wsUrl  = `${wsBaseUrl}/api/aviator/ws?token=${token}`
 
     const connect = () => {
       if (!mountedRef.current) return

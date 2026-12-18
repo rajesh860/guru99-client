@@ -1,15 +1,17 @@
 import React from "react"
 import "./MyBetsTable.scss"
 import { useGetMyBetsQuery } from "../../../../store/service/userServices/userServices"
+import { usePushActive, pushAwareInterval } from "../../../utils/eventsSocket"
 
 interface Props {
   beventId: string
 }
 
 const MyBetsTable = ({ beventId }: Props) => {
+  const pushActive = usePushActive()
   const { data: myBetsData, isLoading } = useGetMyBetsQuery(
     { betStatus: "open", beventId },
-    { skip: !beventId, pollingInterval: 30000, skipPollingIfUnfocused: true, refetchOnFocus: true } // 2026-10-31: 3s -> 30s, bet pe invalidate
+    { skip: !beventId, pollingInterval: pushAwareInterval(pushActive, 30000), skipPollingIfUnfocused: true, refetchOnFocus: true } // push (BETS_CHANGED) chale to 2 min safety-net
   )
 
   const bets = Array.isArray(myBetsData?.data?.bets) 

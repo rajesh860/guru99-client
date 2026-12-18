@@ -10,6 +10,8 @@ import "../teenPatti/styles.scss"
 import "./ThirtyTwoCard.scss"
 import CasinoVideo from "../CasinoVideo"
 import { normGameData } from "../gstatus"
+import { wsBase, watchRelaySocket } from "../../../utils/apiBase"
+import { useCasinoPushActive, pushAwareInterval, useRoundPlWanted, useCasinoSnapWait } from "../../../utils/eventsSocket"
 
 const VIDEO_BASE = "https://alpha-g.qnsports.live/route/rih2.php?id="
 
@@ -33,9 +35,12 @@ const getCard32Point = (cardCode: string | undefined, seatNumber: number): numbe
 // (confirmed live): { book: { "Player 8": 1120, "Player 9": -100, ... }, totalBets, ... } —
 // book[name] is the net P/L if that player wins, given every bet placed this round.
 const CasinoRoundPL = ({ game, roundId, name }: { game: string; roundId: string; name: string }) => {
+  const casinoPush = useCasinoPushActive() // socket CASINO_* → no polling
+  const casinoWait = useCasinoSnapWait(game) // page-load data comes over the socket
+  const roundPlWanted = useRoundPlWanted(game, roundId) // new round: fetch only after a socket signal
   const { data } = useGetCasinoRoundPlQuery(
     { game, roundId },
-    { skip: !game || !roundId, pollingInterval: 1500, refetchOnMountOrArgChange: true }
+    { skip: !game || !roundId || !roundPlWanted || casinoWait, pollingInterval: pushAwareInterval(casinoPush, 1500), refetchOnMountOrArgChange: !casinoPush }
   )
 
   if (!data?.totalBets) return null
@@ -67,21 +72,24 @@ const ThirtyTwoCard = () => {
 
   const today = new Date().toISOString().split("T")[0]
 
+  const casinoPush = useCasinoPushActive() // socket CASINO_* → no polling
+  const casinoWait = useCasinoSnapWait("card32eu") // page-load data comes over the socket
   const { data: myBetsResponse } = useGetCasinoMyBetsQuery(
     { game: "card32eu" },
-    { pollingInterval: 2000 }
+    { skip: casinoWait, pollingInterval: pushAwareInterval(casinoPush, 2000) }
   )
   const openBets: any[] = myBetsResponse?.data ?? []
 
   const { data: completedBetsRes } = useGetCasinoCompletedBetsQuery(
     // No pagination — fetch everything in one page.
     { game: "card32eu", fromDate: today, toDate: today, page: 1, limit: 1000 },
-    { skip: betsTab !== "completed", pollingInterval: 5000 }
+    { skip: betsTab !== "completed", pollingInterval: pushAwareInterval(casinoPush, 5000) }
   )
   const completedBets: any[] = completedBetsRes?.data ?? completedBetsRes?.bets ?? []
 
   useEffect(() => {
-    const ws = new WebSocket(`${import.meta.env.VITE_WS_BASE_URL}/ws/casino`)
+    const ws = new WebSocket(`${wsBase()}/ws/casino`)
+    watchRelaySocket(ws)
     wsRef.current = ws
     ws.onopen    = () => ws.send(JSON.stringify({ type: "subscribe", game: "card32eu" }))
     ws.onmessage = (e) => {

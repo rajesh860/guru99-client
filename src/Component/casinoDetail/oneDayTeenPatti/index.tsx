@@ -14,6 +14,7 @@ import TeamTable from "./TeamTable"
 import BetHistoryTable from "../../betHistoryTable/BetHistoryTable"
 import { getCardImage } from "../../../utils/cardImage"
 import CasinoVideo from "../CasinoVideo"
+import { useCasinoPushActive, pushAwareInterval, useCasinoSnapWait } from "../../../utils/eventsSocket"
 
 const OneDayTeenPatti = () => {
   const { id } = useParams()
@@ -42,9 +43,11 @@ const OneDayTeenPatti = () => {
   const slug = tableIdtoUrl[id]
   const { odds: data } = useOdds(slug)
 
+  const casinoPush = useCasinoPushActive() // socket CASINO_* → no polling
+  const casinoWait = useCasinoSnapWait("Teen") // page-load data comes over the socket
   const { data: betsResponse } = useGetCasinoMyBetsQuery(
     { game: "Teen" },
-    { pollingInterval: 2000 }
+    { skip: casinoWait, pollingInterval: pushAwareInterval(casinoPush, 2000) }
   )
 
   const resultReponse: any[] = data?.t3 ?? []

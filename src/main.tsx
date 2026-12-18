@@ -8,9 +8,13 @@ import { Provider } from "react-redux"
 import { store } from "../store/store"
 import { SnackbarUtilsConfigurator } from "./utils/Snackbar"
 import { showMaintenance } from "./maintenance"
+import { probeRelay } from "./utils/apiBase"
 
 // guru98.co maintenance — false karke redeploy karo to site wapas chalu
 const MAINTENANCE = false
+
+// API/WS relay (VITE_RELAY_HOST) — unreachable ho to direct API pe chala jaata hai
+probeRelay()
 
 // A stale cached index.html can keep referencing a lazy chunk that a later deploy has
 // since deleted — a plain reload() can still be served that same cached HTML from the

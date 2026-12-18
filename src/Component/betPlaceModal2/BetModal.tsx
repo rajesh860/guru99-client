@@ -3,6 +3,7 @@ import "./BetModal.scss"
 import { useBetPlaceMutation } from "../../../store/service/casino/casinoServices"
 import { useGetCasinoMyBetsQuery } from "../../../store/service/userServices/userServices"
 import snackbarUtil from "../../utils/Snackbar"
+import { useCasinoPushActive, pushAwareInterval, useCasinoSnapWait } from "../../utils/eventsSocket"
 
 const amounts = [200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000]
 
@@ -50,9 +51,11 @@ const BetModal: React.FC<Props> = ({ onClose, selectedPlayer, matchId, roundSeco
   const [trigger, { data: betPlaceResponse, isLoading,error }] = useBetPlaceMutation()
   
   // Fetch my bets for casino game
+  const casinoPush = useCasinoPushActive() // socket CASINO_* → no polling
+  const casinoWait = useCasinoSnapWait("teen20") // page-load data comes over the socket
   const { data: myBetsData, refetch: refetchMyBets } = useGetCasinoMyBetsQuery(
     { game: "teen20" },
-    { pollingInterval: 3000 }
+    { skip: casinoWait, pollingInterval: pushAwareInterval(casinoPush, 3000) }
   )
 
   // Get user's IP address
@@ -112,7 +115,7 @@ const BetModal: React.FC<Props> = ({ onClose, selectedPlayer, matchId, roundSeco
         // Show exact backend success message
         snackbarUtil.success(betPlaceResponse?.message)
         // Refetch my bets after successful bet placement
-        refetchMyBets()
+        if (!casinoPush) refetchMyBets() // push live → socket CASINO_BETS_CHANGED refreshes it
         onClose && onClose()
       } else {
         // Show exact backend error message

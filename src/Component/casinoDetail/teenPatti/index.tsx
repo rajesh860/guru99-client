@@ -21,6 +21,8 @@ import cardBack from "../../../../public/casino/cardBack.png"
 import { getCardImage } from "../../../utils/cardImage"
 import CasinoVideo from "../CasinoVideo"
 import { normGameData } from "../gstatus"
+import { wsBase, watchRelaySocket } from "../../../utils/apiBase"
+import { useCasinoPushActive, pushAwareInterval, useCasinoSnapWait } from "../../../utils/eventsSocket"
 
 interface SelectedPlayerType {
   gstatus: string
@@ -73,14 +75,16 @@ const TeenPattiGame = () => {
   const [trigger, { data: betPlaceResponse, isLoading }] = useBetPlaceMutation()
 
   // Always fetch open bets (no button needed)
+  const casinoPush = useCasinoPushActive() // socket CASINO_* → no polling
+  const casinoWait = useCasinoSnapWait("teen20") // page-load data comes over the socket
   const { data: myBetsData } = useGetCasinoMyBetsQuery(
     { game: "teen20" },
-    { skip: !id, pollingInterval: 3000 }
+    { skip: !id || casinoWait, pollingInterval: pushAwareInterval(casinoPush, 3000) }
   )
 
   const { data: completedBetsRes } = useGetCasinoCompletedBetsQuery(
     { game: "teen20", fromDate: today, toDate: today, page: 1, limit: 20 },
-    { skip: betsTab !== "completed", pollingInterval: 5000 }
+    { skip: betsTab !== "completed", pollingInterval: pushAwareInterval(casinoPush, 5000) }
   )
   const openBets: any[]      = myBetsData?.bets ?? myBetsData?.data ?? []
   const completedBets: any[] = completedBetsRes?.data ?? completedBetsRes?.bets ?? []
@@ -94,7 +98,8 @@ const TeenPattiGame = () => {
     
     // LOCAL-DEV (2026-12-04): VITE_TEEN20_WS_URL (sirf .env.guru98.local me) = bet99 teen20 local
     // relay; set na ho (prod build) to hamesha live VITE_WS_BASE_URL.
-    const ws = new WebSocket(`${import.meta.env.VITE_TEEN20_WS_URL || import.meta.env.VITE_WS_BASE_URL}/ws/casino`);
+    const ws = new WebSocket(`${import.meta.env.VITE_TEEN20_WS_URL || wsBase()}/ws/casino`);
+    watchRelaySocket(ws);
     
     ws.onopen = () => {
       console.log("✅ WebSocket Connected!");

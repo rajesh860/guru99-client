@@ -51,6 +51,8 @@
 .tpb-name {
   display: flex;
   align-items: center;
+  justify-content: space-between; // round P/L right side, LAGAI button ke left (user 12-11)
+  gap: 6px;
   padding: 0 10px;
   font-size: 13px;
   font-weight: 800;

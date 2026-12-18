@@ -12,6 +12,8 @@ import "./Aaa.scss"
 import "../teenPatti/styles.scss"
 import CasinoVideo from "../CasinoVideo"
 import { normGameData } from "../gstatus"
+import { wsBase, watchRelaySocket } from "../../../utils/apiBase"
+import { useCasinoPushActive, pushAwareInterval, useCasinoSnapWait } from "../../../utils/eventsSocket"
 
 const RESULT_COLORS: Record<string, string> = {
   A: "linear-gradient(135deg,#7b1a1a,#a02020)",
@@ -36,7 +38,8 @@ const AAA: React.FC = () => {
 
   // WebSocket connection
   useEffect(() => {
-    const ws = new WebSocket(`${import.meta.env.VITE_WS_BASE_URL}/ws/casino`)
+    const ws = new WebSocket(`${wsBase()}/ws/casino`)
+    watchRelaySocket(ws)
     wsRef.current = ws
 
     ws.onopen = () => {
@@ -61,16 +64,18 @@ const AAA: React.FC = () => {
   }, [])
 
   // My bets
+  const casinoPush = useCasinoPushActive() // socket CASINO_* → no polling
+  const casinoWait = useCasinoSnapWait("aaa") // page-load data comes over the socket
   const { data: myBetsResponse } = useGetCasinoMyBetsQuery(
     { game: "aaa" },
-    { pollingInterval: 2000 }
+    { skip: casinoWait, pollingInterval: pushAwareInterval(casinoPush, 2000) }
   )
   const openBets: any[] = myBetsResponse?.data ?? myBetsResponse?.bets ?? []
 
   // Completed bets
   const { data: completedBetsRes } = useGetCasinoCompletedBetsQuery(
     { game: "aaa" },
-    { skip: betsTab !== "completed", pollingInterval: 5000 }
+    { skip: betsTab !== "completed", pollingInterval: pushAwareInterval(casinoPush, 5000) }
   )
   const completedBets: any[] = completedBetsRes?.data ?? completedBetsRes?.bets ?? []
 

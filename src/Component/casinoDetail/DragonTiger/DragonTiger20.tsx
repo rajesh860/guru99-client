@@ -10,6 +10,8 @@ import { getCardImage } from "../../../utils/cardImage"
 import CasinoVideo from "../CasinoVideo"
 import CasinoRoundPL from "../CasinoRoundPL"
 import { normGameData } from "../gstatus"
+import { wsBase, watchRelaySocket } from "../../../utils/apiBase"
+import { useCasinoPushActive, pushAwareInterval, useCasinoSnapWait } from "../../../utils/eventsSocket"
 
 const DragonTiger20: React.FC = () => {
   const { id } = useParams<{ id: string }>()
@@ -26,7 +28,8 @@ const DragonTiger20: React.FC = () => {
 
   // WebSocket connection — game type: dt20
   useEffect(() => {
-    const ws = new WebSocket(`${import.meta.env.VITE_WS_BASE_URL}/ws/casino`)
+    const ws = new WebSocket(`${wsBase()}/ws/casino`)
+    watchRelaySocket(ws)
     wsRef.current = ws
 
     ws.onopen = () => {
@@ -50,16 +53,18 @@ const DragonTiger20: React.FC = () => {
     }
   }, [])
 
+  const casinoPush = useCasinoPushActive() // socket CASINO_* → no polling
+  const casinoWait = useCasinoSnapWait("dt20") // page-load data comes over the socket
   const { data: myBetsResponse } = useGetCasinoMyBetsQuery(
     { game: "dt20" },
-    { pollingInterval: 2000 }
+    { skip: casinoWait, pollingInterval: pushAwareInterval(casinoPush, 2000) }
   )
 
   const openBets: any[] = myBetsResponse?.data ?? myBetsResponse?.bets ?? []
 
   const { data: completedBetsRes } = useGetCasinoCompletedBetsQuery(
     { game: "dt20" },
-    { skip: betsTab !== "completed", pollingInterval: 5000 }
+    { skip: betsTab !== "completed", pollingInterval: pushAwareInterval(casinoPush, 5000) }
   )
   const completedBets: any[] = completedBetsRes?.data ?? completedBetsRes?.bets ?? []
 

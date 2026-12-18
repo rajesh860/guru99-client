@@ -1,10 +1,10 @@
 import { useEffect, useRef, useCallback, useState } from "react"
+import { wsBase } from "../../../utils/apiBase"
 
 // wss://<host>/ws/ludo — same host-level convention as /ws/casino (VITE_WS_BASE_URL),
 // NOT under /api like the REST endpoints.
 function getLudoWsUrl() {
-  const wsBase = import.meta.env.VITE_WS_BASE_URL || ""
-  return `${wsBase}/ws/ludo`
+  return `${wsBase()}/ws/ludo`
 }
 
 interface UseLudoSocketArgs {

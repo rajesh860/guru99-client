@@ -8,6 +8,7 @@ import {
   useGetPendingBetsQuery,
 } from "../../../store/service/userServices/userServices"
 import snackbarUtil from "../../utils/Snackbar"
+import { usePushActive, pushAwareInterval, useWalletWait } from "../../utils/eventsSocket"
 
 // guru98.co build ships its own "Guru98" wordmark instead of reusing Guru99's.
 const LOGO_SRC = import.meta.env.VITE_CLIENT_DOMAIN === "guru98.co"
@@ -33,6 +34,7 @@ const Header = () => {
   const [showSidebar, setShowSidebar]             = useState(false)
   const [logOut]                                  = useLogOutMutation()
   const token  = localStorage.getItem("client-token")
+  const pushActive = usePushActive()
   const storedUserId = localStorage.getItem("userId")
   const userId = storedUserId && storedUserId !== "undefined" ? storedUserId : ""
   const navigator = useNavigate()
@@ -48,15 +50,20 @@ const Header = () => {
   const matkaBets:  any[] = pendingBetsData?.matkaBets  ?? []
   const summary           = pendingBetsData?.summary
 
+  // wallet comes over /ws/events (snapshot on connect + every change) → API only as fallback
+  const walletWait = useWalletWait(!!token)
   const { data: userBalance } = useGetUserBalanceQuery(undefined, {
-    pollingInterval: 30000, // 2026-10-31: 10s -> 30s; bet lagte hi "Wallet" invalidate se turant
+    pollingInterval: pushAwareInterval(pushActive, 30000),
     skipPollingIfUnfocused: true,
-    refetchOnFocus: true,
-    refetchOnMountOrArgChange: true,
-    skip: !token,
+    refetchOnFocus: !pushActive,
+    refetchOnMountOrArgChange: !pushActive,
+    skip: !token || walletWait,
   })
 
-  const balance  = userBalance?.data?.balance?.toFixed(2)  ?? "0.00"
+  // Coins = available balance (balance − exposure), as sent by user-info / WALLET_UPDATED
+  const ub: any = userBalance?.data
+  const available = ub?.availableBalance ?? (ub?.balance != null ? ub.balance - (ub.exposure ?? 0) : undefined)
+  const balance  = typeof available === "number" ? available.toFixed(2) : "0.00"
   const exposure = userBalance?.data?.exposure?.toFixed(2) ?? "0.00"
   const uId      = userBalance?.data?.userId || userId
   const fullName = userBalance?.data?.fullName
