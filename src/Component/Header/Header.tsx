@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-restricted-imports */
 import { Link, useNavigate } from "react-router-dom"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
+import { motion } from "motion/react"
+import { gsap } from "gsap"
 import "./header.scss"
 import {
   useGetUserBalanceQuery,
@@ -60,6 +62,28 @@ const Header = () => {
   const exposure = userBalance?.data?.exposure?.toFixed(2) ?? "0.00"
   const uId      = userBalance?.data?.userId || userId
   const fullName = userBalance?.data?.fullName
+  const initials = ((fullName || uId || "?").trim().split(/\s+/).slice(0, 2).map((w: string) => w[0]).join("") || "?").toUpperCase()
+
+  // balance: count to the new value (GSAP) + flash green/red on change
+  const balRef = useRef<HTMLSpanElement>(null)
+  const prevBal = useRef<number | null>(null)
+  const [flash, setFlash] = useState<"up" | "down" | null>(null)
+  const balNum = Number(userBalance?.data?.balance ?? 0)
+  useEffect(() => {
+    const el = balRef.current
+    if (!el) return
+    const from = prevBal.current
+    prevBal.current = balNum
+    if (from === null || from === balNum || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.textContent = balNum.toFixed(2)
+      return
+    }
+    setFlash(balNum > from ? "up" : "down")
+    const o = { v: from }
+    const tw = gsap.to(o, { v: balNum, duration: 1, ease: "power3.out", onUpdate: () => { el.textContent = o.v.toFixed(2) } })
+    const t = setTimeout(() => setFlash(null), 1100)
+    return () => { tw.kill(); clearTimeout(t) }
+  }, [balNum])
 
   const handleLogOut = () => {
     logOut()
@@ -71,29 +95,35 @@ const Header = () => {
 
   return (
     <>
-      {/* ── Main Header Bar (modern) ── */}
-      <header className="hdr">
-        {/* left: menu + logo */}
-        <button
-          className="hdr__menu-btn"
-          onClick={() => setShowSidebar(true)}
-          aria-label="Open menu"
-        >
+      {/* ── Main Header Bar — white glass ── */}
+      <motion.header
+        className="hdr"
+        initial={{ y: -24, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <button className="hdr__menu-btn" onClick={() => setShowSidebar(true)} aria-label="Open menu">
           <span /><span /><span />
         </button>
-        <Link to="/main" className="hdr__logo">
+        <Link to="/main" className="hdr__logo" aria-label="Home">
           <img src={LOGO_SRC} alt="logo" />
         </Link>
 
-        {/* right: coins + expo + profile pills */}
         <div className="hdr__right">
-          <div className="hdr__coins">
-            <span className="hdr__coin-ic">🪙</span>
-            <span className="hdr__coins-val">{balance}</span>
-          </div>
+          <Link to="/statement" className={`hdr__wallet ${flash ?? ""}`} aria-label={`Balance ${balance}`}>
+            <svg className="hdr__wallet-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+              <rect x="2.5" y="5.5" width="19" height="14" rx="3" stroke="currentColor" strokeWidth="1.8" />
+              <path d="M16 12.5h5.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              <path d="M5 5.5 15.5 2.8 17 5.5" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+            </svg>
+            <span className="hdr__wallet-val">
+              <small>₹</small>
+              <span ref={balRef}>{balance}</span>
+            </span>
+          </Link>
 
           <button
-            className="hdr__expo"
+            className={`hdr__expo ${Number(exposure) > 0 ? "has" : ""}`}
             onClick={() => setShowExposureModal(true)}
             title="View pending bets"
           >
@@ -101,14 +131,15 @@ const Header = () => {
             <span className="hdr__expo-val">{exposure}</span>
           </button>
 
-          <Link to="/profile" className="hdr__profile" title={fullName ? `${fullName} (${uId})` : uId}>
+          <Link to="/profile" className="hdr__profile" title={fullName ? `${fullName} (${uId})` : uId} aria-label="My profile">
+            <span className="hdr__avatar">{initials}</span>
             <span className="hdr__pinfo">
               <span className="hdr__pname">{fullName || uId}</span>
               {fullName && uId && <span className="hdr__pid">{uId}</span>}
             </span>
           </Link>
         </div>
-      </header>
+      </motion.header>
 
       {/* ── Exposure Modal ── */}
       {showExposureModal && (

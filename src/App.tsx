@@ -15,6 +15,7 @@ import ComingSoon from "./Component/casinoDetail/ComingSoon"
 const MAINTENANCE_MODE = false
 
 const Dashboard = lazy(() => import("./Pages/Dashboard/Dashboard"))
+const FutureHome = lazy(() => import("./Pages/Future/FutureHome"))
 const Layout = lazy(() => import("./Component/Layout"))
 const Inpaly = lazy(() => import("./Pages/InPlay/Inpaly"))
 const TermsConditions = lazy(
@@ -97,6 +98,8 @@ const App = () => {
 
             <Route element={<ProtectedRoute />}>
               <Route path="/tc" element={<TermsConditions />} />
+              {/* new futuristic home (3D + GSAP + Motion) — full-screen, own top bar + dock */}
+              <Route path="/future" element={<FutureHome />} />
               <Route path="/" element={<Layout />}>
                 <Route path="/main" element={<Dashboard />} />
                 <Route path="/satta-matka" element={<Matka />} />
